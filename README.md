@@ -1,4 +1,4 @@
-# AURELIA — Hi-Fi Music & Media Center
+# HotPlayer — Hi-Fi Music & Media Center
 
 Ứng dụng Desktop dành cho Windows giúp quản lý thư viện âm thanh Hi-Res, DSD, Video đa định dạng, phát nội dung YouTube, stream từ Google Drive / OneDrive và chuyển đổi mượt mà giữa **4 giao diện máy phát** mà không gián đoạn nhạc.
 
