@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HotPlayer — Hi-Fi Music &amp; Media Center</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3.3.3" />
+  <link rel="stylesheet" href="/styles/main.css?v=3.8.0" />
+  <link rel="stylesheet" href="/styles/players.css?v=3.3.3" />
+  <link rel="stylesheet" href="/styles/mobile.css?v=3.3.3" />
+</head>
+<body>
+  <!-- Floating Draggable Mini-Player Overlay Bar (shown automatically when app is minimized!) -->
+  <div class="mini-player-bar" id="miniPlayerBar">
+    <div class="mini-drag-handle" id="miniDragHandle" title="Kéo để di chuyển Mini-Player đến bất kỳ vị trí nào (nhấp đúp để phóng to)">
+      <span class="mini-drag-dots">⋮⋮</span>
+      <span class="mini-brand">HotPlayer</span>
+      <span class="mini-track-name" id="miniTrackName">Hi-Fi Mini</span>
+    </div>
+    <div class="mini-bar-actions">
+      <button class="mini-act-btn" id="btnMiniPrev" title="Bài trước">⏮</button>
+      <button class="mini-act-btn primary" id="btnMiniPlay" title="Phát / Tạm dừng">▶</button>
+      <button class="mini-act-btn" id="btnMiniNext" title="Bài tiếp">⏭</button>
+      <button class="mini-act-btn" id="btnMiniToTray" title="Ẩn vào khay hệ thống">—</button>
+      <button class="mini-act-btn accent" id="btnMiniRestore" title="Mở lại cửa sổ đầy đủ">⤢</button>
+    </div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand" id="brandHome" title="HotPlayer — Hi-Fi Media Center">
+        <div class="brand-mark">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="3.5" width="31" height="29" rx="5" stroke="currentColor" stroke-width="1.6" opacity="0.85"/>
+            <circle cx="15" cy="18.5" r="10" stroke="currentColor" stroke-width="1.4" opacity="0.9"/>
+            <circle cx="15" cy="18.5" r="6.5" stroke="currentColor" stroke-width="0.9" opacity="0.45"/>
+            <circle cx="15" cy="18.5" r="3" fill="currentColor"/>
+            <circle cx="28.5" cy="10" r="2.6" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M28.5 12.6L26.5 21.5L22.5 25.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="28" y="21" width="2" height="7" rx="1" fill="currentColor" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">HotPlayer</span>
+          <span class="brand-sub">HI-FI MEDIA CENTER</span>
+        </div>
+      </div>
+
+      <nav class="nav-scroll">
+        <div class="nav-group">
+          <div class="nav-label">Khám phá</div>
+          <button class="nav-item" data-view="home">
+            <span class="nav-ico" data-icon="home"></span>
+            <span>Trang chủ</span>
+          </button>
+          <button class="nav-item active" data-view="stage">
+            <span class="nav-ico" data-icon="disc"></span>
+            <span>Máy phát Hi-Fi</span>
+            <span class="nav-pill" id="navPlayerBadge">Vinyl</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Thư viện</div>
+          <button class="nav-item" data-view="library">
+            <span class="nav-ico" data-icon="music"></span>
+            <span>Thư viện nhạc</span>
+            <span class="nav-count" id="cntAudio">0</span>
+          </button>
+          <button class="nav-item" data-view="albums">
+            <span class="nav-ico" data-icon="grid"></span>
+            <span>Albums</span>
+            <span class="nav-count" id="cntAlbums">0</span>
+          </button>
+          <button class="nav-item" data-view="artists">
+            <span class="nav-ico" data-icon="user"></span>
+            <span>Nghệ sĩ</span>
+          </button>
+          <button class="nav-item" data-view="collections">
+            <span class="nav-ico" data-icon="layers"></span>
+            <span>Bộ sưu tập &amp; Playlist</span>
+          </button>
+          <button class="nav-item" data-view="favorites">
+            <span class="nav-ico" data-icon="heart"></span>
+            <span>Yêu thích</span>
+            <span class="nav-count" id="cntFav">0</span>
+          </button>
+          <button class="nav-item" data-view="videos">
+            <span class="nav-ico" data-icon="film"></span>
+            <span>Thư viện Video</span>
+            <span class="nav-count" id="cntVideo">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Cloud &amp; Trực tuyến</div>
+          <button class="nav-item" data-view="gdrive">
+            <span class="nav-ico" data-icon="cloud"></span>
+            <span>Google Drive</span>
+          </button>
+          <button class="nav-item" data-view="onedrive">
+            <span class="nav-ico" data-icon="drive"></span>
+            <span>OneDrive</span>
+          </button>
+          <button class="nav-item" data-view="youtube">
+            <span class="nav-ico" data-icon="youtube"></span>
+            <span>YouTube</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Hệ thống</div>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-ico" data-icon="settings"></span>
+            <span>Cài đặt &amp; Engine</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btnMobileMenu" title="Mở menu điều hướng">☰</button>
+          <div class="mode-dropdown" id="barModeSwitcher" title="Trỏ chuột để chọn giao diện máy phát (Modern / Vinyl / Reel-to-Reel / Cassette)">
+            <button class="mode-dropdown-trigger" id="barModeTrigger" type="button" aria-haspopup="true">
+              <span class="mode-trigger-dot"></span>
+              <span class="mode-trigger-label" id="barModeLabel">Vinyl</span>
+              <span class="mode-trigger-caret">▾</span>
+            </button>
+            <div class="mode-dropdown-menu" role="menu">
+              <button class="mode-pill" data-mode="modern" title="Modern Minimal">Modern</button>
+              <button class="mode-pill active" data-mode="vinyl" title="Máy hát đĩa Vinyl">Vinyl</button>
+              <button class="mode-pill" data-mode="reel" title="Máy băng cối Reel-to-Reel">Reel-to-Reel</button>
+              <button class="mode-pill" data-mode="cassette" title="Máy Cassette">Cassette</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Audio Output Device Error Alert Banner (hidden unless an actual output device error occurs!) -->
+      <div class="output-error-banner hidden" id="outputErrorBanner" role="alert">
+        <span class="oeb-icon">⚠</span>
+        <div class="oeb-body">
+          <strong class="oeb-title">Lỗi thiết bị đầu ra âm thanh</strong>
+          <span class="oeb-msg" id="outputErrorMsg"></span>
+        </div>
+        <button class="btn btn-subtle oeb-action" id="btnOutputErrorSettings" type="button">Cài đặt thiết bị</button>
+        <button class="oeb-close" id="btnCloseOutputError" type="button" title="Đóng thông báo">✕</button>
+      </div>
+
+      <main class="content-area" id="contentArea">
+        <!-- Dynamic view rendered by app.js -->
+      </main>
+    </div>
+
+    <!-- Bottom Unified Player Control Bar -->
+    <footer class="player-bar" id="playerBar">
+      <div class="pb-track" id="pbTrackInfo" title="Mở giao diện máy phát Hi-Fi">
+        <div class="pb-art" id="pbArt">
+          <div class="art-placeholder">A</div>
+        </div>
+        <div class="pb-meta">
+          <div class="pb-title" id="pbTitle">Chưa chọn bản nhạc</div>
+          <div class="pb-sub">
+            <span id="pbArtist">Chọn một bản nhạc từ thư viện</span>
+            <span class="tech-badge hidden" id="pbTechBadge">24-BIT / 48 KHZ</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="pbFavBtn" title="Yêu thích">
+          <span data-icon="heart"></span>
+        </button>
+      </div>
+
+      <div class="pb-center">
+        <div class="pb-controls">
+          <button class="icon-btn" id="btnShuffle" title="Phát ngẫu nhiên">
+            <span data-icon="shuffle"></span>
+          </button>
+          <button class="icon-btn" id="btnPrev" title="Bài trước">
+            <span data-icon="prev"></span>
+          </button>
+          <button class="play-fab" id="btnPlayPause" title="Phát / Tạm dừng (Space)">
+            <span id="playPauseIcon" data-icon="play"></span>
+          </button>
+          <button class="icon-btn" id="btnNext" title="Bài tiếp theo">
+            <span data-icon="next"></span>
+          </button>
+          <button class="icon-btn" id="btnRepeat" title="Lặp lại">
+            <span data-icon="repeat"></span>
+          </button>
+        </div>
+        <div class="pb-progress-row">
+          <span class="time-mono" id="timeCurrent">00:00</span>
+          <input type="range" class="seek-slider" id="seekSlider" min="0" max="1000" value="0" />
+          <span class="time-mono" id="timeTotal">00:00</span>
+        </div>
+      </div>
+
+      <div class="pb-right">
+        <button class="icon-btn pb-open-file-btn" id="btnPbOpenFile" title="Mở file nhạc / video vào danh sách phát">
+          <span data-icon="folder"></span>
+        </button>
+
+        <button class="icon-btn lyrics-bar-btn" id="btnLyricsToggle" title="Lời bài hát (Lyrics — Xem / Tìm / Sửa & Lưu)">
+          <span data-icon="lyrics"></span>
+        </button>
+
+        <button class="icon-btn queue-bar-btn" id="btnQueueDrawer" title="Danh sách đang phát (Thêm / Xóa / Mở file)">
+          <span data-icon="list"></span>
+          <span class="queue-bar-count" id="queueCountBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="btnEqToggle" title="Bộ cân bằng âm thanh 10-Band EQ">
+          <span data-icon="sliders"></span>
+        </button>
+
+        <div class="vol-box">
+          <button class="icon-btn" id="btnMute" title="Tắt / Bật tiếng">
+            <span id="volIcon" data-icon="volume"></span>
+          </button>
+          <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.01" value="0.50" />
+        </div>
+
+        <button class="icon-btn" id="btnExpandStage" title="Mở toàn màn hình máy phát Hi-Fi">
+          <span data-icon="maximize"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide-over Lyrics Drawer (Synced LRC, Online Search, Editor & Persistent Save) -->
+  <div class="drawer-backdrop hidden" id="lyricsDrawerBackdrop" style="justify-items:end;">
+    <div class="queue-drawer lyrics-drawer" id="lyricsDrawer">
+      <div class="drawer-head" style="margin-bottom:8px;">
+        <div style="min-width:0;">
+          <h3 id="lyricsTrackTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lời bài hát (Lyrics)</h3>
+          <p class="muted" id="lyricsTrackSub" style="font-size:12px;margin:2px 0 0;">Xem, tìm kiếm và lưu lời bài hát</p>
+        </div>
+        <button class="icon-btn" id="btnCloseLyricsDrawer" title="Đóng">✕</button>
+      </div>
+      <div id="lyricsDrawerContent" class="lyrics-drawer-content"></div>
+    </div>
+  </div>
+
+  <!-- Slide-over Now Playing Queue Drawer (accessible from any view) -->
+  <div class="drawer-backdrop hidden" id="queueDrawerBackdrop" style="justify-items:end;">
+    <div class="queue-drawer" id="queueDrawer">
+      <div class="drawer-head" style="margin-bottom:10px;">
+        <div>
+          <h3>Danh sách đang phát (<span id="drawerQueueCount">0</span>)</h3>
+          <p class="muted" style="font-size:12px;margin:2px 0 0;">Mở file trực tiếp, thêm từ thư viện, sắp xếp hoặc xóa bài</p>
+        </div>
+        <button class="icon-btn" id="btnCloseQueueDrawer" title="Đóng">✕</button>
+      </div>
+      <div class="queue-toolbar">
+        <button class="btn btn-primary" id="btnDrawerOpenFiles" style="height:32px;font-size:12px;padding:0 12px;">+ Mở file</button>
+        <button class="btn btn-subtle" id="btnDrawerPickLibrary" style="height:32px;font-size:12px;padding:0 12px;">+ Từ thư viện</button>
+        <button class="btn btn-danger" id="btnDrawerClearQueue" style="height:32px;font-size:12px;padding:0 10px;margin-left:auto;">Xóa hết</button>
+      </div>
+      <div class="queue-list" id="drawerQueueList" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 10-Band Hi-Fi Equalizer Drawer -->
+  <div class="drawer-backdrop hidden" id="eqDrawerBackdrop">
+    <div class="eq-drawer" id="eqDrawer">
+      <div class="drawer-head">
+        <div>
+          <h3>Equalizer 10-Band Hi-Fi</h3>
+          <p class="muted">Tinh chỉnh dải tần theo thời gian thực qua Web Audio DSP</p>
+        </div>
+        <div class="drawer-actions">
+          <label class="switch-label">
+            <input type="checkbox" id="eqEnabledToggle" />
+            <span>Bật EQ</span>
+          </label>
+          <button class="icon-btn" id="btnCloseEq" title="Đóng">✕</button>
+        </div>
+      </div>
+
+      <div class="eq-presets" id="eqPresets">
+        <button class="chip active" data-preset="flat">Flat (Chuẩn)</button>
+        <button class="chip" data-preset="warm">Warm Analog</button>
+        <button class="chip" data-preset="acoustic">Acoustic</button>
+        <button class="chip" data-preset="vocal">Vocal Clear</button>
+        <button class="chip" data-preset="bass">Deep Bass</button>
+        <button class="chip" data-preset="studio">Studio Reference</button>
+      </div>
+
+      <div class="eq-bands" id="eqBands"></div>
+    </div>
+  </div>
+
+  <!-- Video Theater Modal -->
+  <div class="modal-backdrop hidden" id="videoModalBackdrop">
+    <div class="video-modal">
+      <div class="video-modal-head">
+        <div>
+          <h3 id="videoModalTitle">Video Player</h3>
+          <span class="muted" id="videoModalMeta">MP4</span>
+        </div>
+        <div class="video-modal-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);cursor:pointer;" title="Bật/tắt tăng tốc giải mã video bằng GPU">
+            <input type="checkbox" id="chkVideoHwDecode" checked />
+            <span>GPU</span>
+          </label>
+          <select id="selVideoGpuMode" class="input-field" style="height:30px;font-size:11.5px;padding:0 8px;width:142px;" title="Chọn bộ giải mã phần cứng GPU">
+            <option value="auto">Tự động GPU</option>
+            <option value="nvdec">NVIDIA NVDEC (PC)</option>
+            <option value="qsv">Intel QuickSync (PC)</option>
+            <option value="amf">AMD AMF (PC)</option>
+            <option value="d3d11va">Direct3D 11 VA (PC)</option>
+            <option value="dxva2">DXVA2 (PC cũ)</option>
+            <option value="adreno">Snapdragon / Adreno (ĐT)</option>
+            <option value="mali">MediaTek / Mali (ĐT)</option>
+            <option value="exynos">Exynos / Xclipse (ĐT)</option>
+            <option value="tensor">Google Tensor (ĐT)</option>
+            <option value="mediacodec">Android MediaCodec (ĐT)</option>
+            <option value="off">CPU (phần mềm)</option>
+          </select>
+          <button class="btn btn-primary" id="btnVideoMpv" style="height:30px;font-size:11.5px;padding:0 11px;" title="Phát trực tiếp bằng VLC / MPV (GPU D3D11VA + Smart Range 8 MiB, không qua FFmpeg)">⚡ Phát Native (VLC / MPV)</button>
+          <button class="icon-btn" id="btnCloseVideo" title="Đóng">✕</button>
+        </div>
+      </div>
+      <div class="video-stage">
+        <video id="videoElement" controls playsinline crossorigin="anonymous"></video>
+      </div>
+      <div id="videoTelemetryBar" class="muted" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:11.5px;font-family:var(--font-mono);flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- Generic Modal (Create Playlist / Add to Playlist / Scan Path) -->
+  <div class="modal-backdrop hidden" id="genericModalBackdrop">
+    <div class="dialog-modal" id="genericModalBody"></div>
+  </div>
+
+  <!-- Floating Restore Chrome Button (visible when Sidebar or Topbar is hidden in Focus Mode) -->
+  <button class="zen-restore-fab hidden" id="btnExitZenFloat" title="Hiện lại toàn bộ giao diện (Phím F)">
+    <span>⤡ Hiện lại giao diện</span>
+  </button>
+
+  <!-- Foobar-Style Audio Output Device Picker Popover -->
+  <div class="output-popover hidden" id="outputPickerPopover">
+    <div class="output-pop-head">
+      <div>
+        <strong>Thiết bị phát âm thanh (Output)</strong>
+        <div class="muted" style="font-size:11px;">WASAPI (event/push/shared) · DSD · ASIO · UPnP</div>
+      </div>
+      <button class="btn btn-subtle" id="btnPopScanOutputs" style="height:28px;font-size:11px;padding:0 10px;">Quét DAC &amp; UPnP</button>
+    </div>
+    <div class="output-pop-list" id="outputPickerList"></div>
+  </div>
+
+  <!-- Mobile Navigation Drawer Backdrop -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Hidden persistent audio element for uninterrupted playback across all 4 player views -->
+  <audio id="audioElement" preload="auto" crossorigin="anonymous"></audio>
+
+  <script src="/js/api.js?v=3.6.4"></script>
+  <script src="/js/audioEngine.js?v=3.6.4"></script>
+  <script src="/js/lyrics.js?v=3.3.3"></script>
+  <script src="/js/players.js?v=3.3.3"></script>
+  <script src="/js/cloudYoutube.js?v=3.6.4"></script>
+  <script src="/js/app.js?v=3.8.0"></script>
+  <script src="/js/tvNav.js?v=3.5.2"></script>
+</body>
+</html>

@@ -1,0 +1,2681 @@
+/* ==========================================================================
+   AURELIA — Museum-Grade Photorealistic Hardware Player Interfaces
+   1. Modern Minimal
+   2. Reloop RP-7000 MK2 Gold Limited Edition Vinyl Turntable
+   3. AKAI GX-635D Brushed-Silver & Rosewood Reel-to-Reel Studio Deck
+   4. Maxell Brushed-Silver Perforated-Hub Cassette Deck
+   + Full-Stage Auto-Scaling when Sidebar / Queue are Collapsed
+   ========================================================================== */
+
+body.view-stage .content-area {
+  padding: 8px 14px 8px !important;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.stage-wrap.stage-expanded,
+.stage-wrap.stage-hide-queue,
+.stage-wrap.stage-zen {
+  max-width: 100%;
+}
+
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 16px;
+  position: relative;
+  z-index: 35;
+}
+
+.stage-mode-tabs-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.stage-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgba(21, 25, 34, 0.88);
+  border: 1px solid var(--border-subtle);
+}
+
+.stage-tab {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-secondary);
+  transition: all 0.16s ease;
+}
+.stage-tab:hover { color: var(--text-primary); }
+.stage-tab.active {
+  background: linear-gradient(135deg, #ecc57d, #d4a353);
+  color: #110e08;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(226, 183, 110, 0.3);
+}
+
+.stage-extras {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stage-layout-toggles,
+.stage-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.stage-zoom-controls .zoom-step-btn {
+  min-width: 26px;
+  padding: 4px 9px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.stage-zoom-controls .zoom-pct-btn {
+  min-width: 46px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: center;
+}
+
+.layout-pill {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+.layout-pill:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
+.layout-pill.active { background: rgba(226, 183, 110, 0.18); color: var(--accent); }
+.layout-pill.zen-btn {
+  border-left: 1px solid var(--border-subtle);
+  margin-left: 4px;
+  padding-left: 12px;
+  color: var(--text-primary);
+}
+.layout-pill.zen-btn.active { background: var(--accent); color: #110e08; font-weight: 700; }
+
+.stage-main-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 12px;
+  align-items: stretch;
+}
+.stage-hide-queue .stage-main-grid,
+.stage-zen .stage-main-grid {
+  grid-template-columns: 1fr;
+}
+.stage-hide-queue .stage-queue-panel,
+.stage-zen .stage-queue-panel { display: none; }
+.stage-hide-signal .signal-strip,
+.stage-zen .signal-strip { display: none; }
+
+.stage-deck-shell {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 4px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.stage-expanded .stage-deck-shell,
+.stage-zen .stage-deck-shell {
+  height: 100%;
+  min-height: 0;
+  padding: 2px 4px;
+}
+
+.deck-ambient-glow {
+  display: none !important;
+}
+.stage-deck-shell > *:not(.deck-ambient-glow) { position: relative; z-index: 1; }
+
+.hw-hero-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Razor-Slim Compact HUD Bar (keeps info & controls compact!) ---------- */
+.compact-hud-bar {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(14, 17, 25, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.compact-hud-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.compact-hud-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+.compact-hud-artist {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.hud-mini-btn {
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  transition: all 0.12s;
+}
+.hud-mini-btn:hover { border-color: rgba(226, 183, 110, 0.5); }
+.hud-mini-btn.active { background: var(--accent); color: #110e08; font-weight: 700; }
+
+.hud-chip {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.hud-chip.active {
+  background: rgba(226, 183, 110, 0.18);
+  border-color: rgba(226, 183, 110, 0.5);
+  color: var(--accent);
+}
+
+/* ---------- Compact Technical Signal Strip ---------- */
+.signal-strip {
+  width: 100%;
+  max-width: 820px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.sig-cell {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+.sig-k { font-size: 9px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); }
+.sig-v { margin-top: 2px; font-size: 11.5px; font-family: var(--font-mono); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sig-v.accent { color: var(--accent); }
+
+/* ---------- Compact, Non-Clipped, Individually Collapsible & Height-Resizable Queue + Lyrics Panel ---------- */
+.stage-queue-panel {
+  background: rgba(18, 22, 31, 0.96);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+.stage-queue-top {
+  flex: 0 0 calc(var(--queue-split-pct, 50%) - 4px);
+  min-height: 36px;
+  padding: 7px 9px 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stage-info-bottom {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 7px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(11, 14, 21, 0.56), rgba(14, 18, 28, 0.9));
+}
+.stage-queue-panel.q-collapsed .stage-queue-top {
+  flex: 0 0 auto !important;
+  min-height: 0;
+  padding-bottom: 6px;
+}
+.stage-queue-panel.q-collapsed .stage-queue-top .stage-box-body,
+.stage-queue-panel.q-collapsed .stage-box-mini-actions {
+  display: none;
+}
+.stage-queue-panel.l-collapsed .stage-info-bottom {
+  flex: 0 0 auto !important;
+  min-height: 0;
+  padding-bottom: 6px;
+}
+.stage-queue-panel.l-collapsed .stage-info-bottom .stage-box-body {
+  display: none;
+}
+.stage-queue-panel.l-collapsed:not(.q-collapsed) .stage-queue-top {
+  flex: 1 1 auto !important;
+}
+.stage-queue-panel.q-collapsed .stage-panel-splitter,
+.stage-queue-panel.l-collapsed .stage-panel-splitter {
+  cursor: default;
+  opacity: 0.4;
+}
+.stage-queue-panel.q-collapsed.l-collapsed {
+  align-self: start;
+  height: auto;
+}
+
+.stage-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.stage-box-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.14s ease;
+}
+.stage-box-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.stage-box-arrow {
+  font-size: 11px;
+  color: var(--accent);
+  width: 11px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.stage-box-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-box-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.stage-box-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.stage-panel-splitter {
+  height: 8px;
+  flex-shrink: 0;
+  cursor: ns-resize;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.14s ease;
+  user-select: none;
+  touch-action: none;
+}
+.stage-panel-splitter:hover,
+.stage-panel-splitter.dragging {
+  background: rgba(226, 183, 110, 0.22);
+}
+.splitter-grip {
+  width: 34px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(226, 183, 110, 0.52);
+}
+.stage-info-mount {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  transition: box-shadow 0.25s ease;
+}
+.stage-info-mount.info-flash {
+  box-shadow: 0 0 0 2px rgba(226, 183, 110, 0.8), 0 0 18px rgba(226, 183, 110, 0.3);
+}
+.queue-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.queue-item { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.14s; }
+.queue-item:hover { background: var(--bg-hover); }
+.queue-item.active { background: var(--bg-active); }
+.queue-idx { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); width: 18px; }
+.queue-item.active .queue-idx, .queue-item.active .queue-name { color: var(--accent); }
+.queue-info { min-width: 0; flex: 1; }
+.queue-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-artist { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   DECK 1: MODERN MINIMAL
+   ========================================================================== */
+.modern-layout {
+  width: 780px;
+  max-width: 780px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+.stage-expanded .modern-layout { grid-template-columns: 280px 1fr; gap: 28px; max-width: 780px; }
+.modern-artwork {
+  width: 280px; height: 280px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(135deg, #242a3a, #10131b);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+  display: grid; place-items: center; position: relative;
+}
+.stage-expanded .modern-artwork { width: 280px; height: 280px; }
+.modern-artwork img { width: 100%; height: 100%; object-fit: cover; }
+.artwork-glass-rim { position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 38%); pointer-events: none; }
+.modern-artwork .art-fallback { font-size: 76px; font-weight: 700; color: var(--accent); }
+.modern-info h2 { margin: 8px 0 4px; font-size: 28px; font-weight: 700; }
+.modern-info .modern-artist { font-size: 15px; color: var(--text-secondary); margin-bottom: 18px; }
+.spectrum-box { width: 100%; height: 140px; border-radius: var(--radius-md); background: rgba(6, 8, 12, 0.72); border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; margin-bottom: 14px; }
+.spectrum-box canvas { width: 100%; height: 100%; display: block; }
+
+/* ==========================================================================
+   DECK 2: TECHNICS SL-1200M7GL VINYL TURNTABLE (3 Finishes + 3D Studio Depth)
+   Champagne Gold (refined satin) | Brushed Silver Aluminum | Satin Black
+   ========================================================================== */
+.hw-3d-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Pixel-sharp 3D hardware presentation: zero 3D CSS warp on text so Windows ClearType stays 100% razor-sharp!
+   3D realism comes from dynamic studio cast shadows, machined CNC bevels & moving specular sheen. */
+.hw-3d-body {
+  position: relative;
+  transition: box-shadow 0.18s ease;
+}
+
+.hw-3d-on .hw-3d-body {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.26),
+    var(--sh-x, 0px) var(--sh-y, 24px) 44px rgba(0, 0, 0, 0.68),
+    0 36px 76px rgba(0, 0, 0, 0.62);
+}
+
+/* AKAI Reel-to-Reel has overhanging circular 10.5" reels: never draw a rectangular background, top white line, or sheen box around it! */
+.akai-gx635-unit.hw-3d-body,
+.hw-3d-on .akai-gx635-unit.hw-3d-body {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.akai-gx635-unit > .hw-3d-sheen {
+  display: none !important;
+}
+
+/* Realistic studio specular reflection sweep (no mix-blend-mode -> zero D3D11 layer flash on Windows!) */
+.hw-3d-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  background: radial-gradient(
+    circle at var(--light-x, 32%) var(--light-y, 24%),
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.03) 32%,
+    transparent 62%
+  );
+}
+.hw-3d-on .hw-3d-sheen {
+  opacity: 1;
+}
+
+/* Finish Swatch Pills on Stage Toolbar */
+.finish-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+.finish-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+.finish-pill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+.finish-pill.active {
+  color: #110f0b;
+  background: var(--accent);
+}
+.finish-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.sl1200-gold-plinth {
+  position: relative;
+  width: 760px;
+  aspect-ratio: 760 / 596;
+  border-radius: 10px;
+  /* Authentic Brushed Pale Champagne-Gold Aluminum with Procedural Micro-Grain Texture */
+  background-color: #dfd2ba;
+  background-image:
+    var(--tex-metal-champagne, none),
+    linear-gradient(158deg, rgba(255, 250, 238, 0.42) 0%, rgba(226, 212, 186, 0.14) 36%, rgba(188, 171, 140, 0.22) 68%, rgba(244, 235, 215, 0.28) 88%, rgba(164, 146, 114, 0.34) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border: 1.5px solid #a89674;
+  border-bottom: 6px solid #7f6e50;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 253, 245, 0.9),
+    inset 0 -3px 9px rgba(74, 58, 34, 0.32),
+    0 18px 34px rgba(0, 0, 0, 0.56),
+    0 36px 76px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  transition: width 0.24s ease;
+  color: #16130d;
+}
+
+/* Brushed Silver-White Aluminum Finish for SL-1200 */
+.sl1200-gold-plinth.chassis-silver {
+  background-color: #d6dbe3;
+  background-image:
+    var(--tex-metal-silver, none),
+    linear-gradient(158deg, rgba(255, 255, 255, 0.48) 0%, rgba(215, 220, 228, 0.12) 38%, rgba(176, 184, 198, 0.24) 70%, rgba(238, 242, 248, 0.32) 88%, rgba(154, 162, 176, 0.38) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #9ba3b2;
+  border-bottom-color: #6c7585;
+  color: #14171f;
+}
+.sl1200-gold-plinth.chassis-silver .sl1200-ep-adapter,
+.sl1200-gold-plinth.chassis-silver .sl1200-start-btn,
+.sl1200-gold-plinth.chassis-silver .sl1200-speed-btn,
+.sl1200-gold-plinth.chassis-silver .sl1200-pitch-x2,
+.sl1200-gold-plinth.chassis-silver .sl1200-reset-dot,
+.sl1200-gold-plinth.chassis-silver .sl1200-target-light {
+  background: linear-gradient(180deg, #f5f7fa 0%, #d4dae4 62%, #b6becb 100%);
+  border-color: #3a404c;
+  color: #141820;
+}
+.sl1200-gold-plinth.chassis-silver .sl1200-gimbal-well {
+  background: radial-gradient(circle at 46% 44%, #dde2ea 0%, #bcc4d1 56%, #858e9e 86%, #454c59 100%);
+  border-color: #5b6372;
+}
+.sl1200-gold-plinth.chassis-silver .sl1200-pitch-well {
+  background: linear-gradient(90deg, #bfc6d2, #eef1f6 50%, #b5bcc9);
+  border-color: #464e5c;
+}
+.sl1200-gold-plinth.chassis-silver .sl1200-pitch-cap {
+  background: linear-gradient(180deg, #ffffff 0%, #cfd5e0 46%, #7d8594 52%, #e8ecf2 100%);
+  border-color: #3a404c;
+}
+
+/* Satin Black Anodized Aluminum Finish for SL-1200 */
+.sl1200-gold-plinth.chassis-black {
+  background-color: #171a20;
+  background-image:
+    var(--tex-metal-black, none),
+    linear-gradient(158deg, rgba(255, 255, 255, 0.07) 0%, rgba(22, 25, 31, 0.2) 40%, rgba(10, 12, 16, 0.45) 75%, rgba(36, 40, 48, 0.25) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #3c424f;
+  border-bottom-color: #07080a;
+  color: #e8ecf5;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-ep-adapter {
+  background: conic-gradient(from 40deg, #98a0ae, #eef2f8, #727a88, #d8dfe9, #5c6370, #edf1f7);
+  border-color: #1a1d24;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-start-btn,
+.sl1200-gold-plinth.chassis-black .sl1200-speed-btn,
+.sl1200-gold-plinth.chassis-black .sl1200-pitch-x2 {
+  background: linear-gradient(180deg, #e2e6ee 0%, #bfc6d2 62%, #9ea6b4 100%);
+  border-color: #090a0d;
+  color: #14171e;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-gimbal-well {
+  background: radial-gradient(circle at 46% 44%, #2a2e38 0%, #16181f 62%, #0a0b0e 100%);
+  border-color: #353b47;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-pitch-well {
+  background: linear-gradient(90deg, #101216, #1d2129 50%, #101216);
+  border-color: #353b47;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-pitch-cap {
+  background: linear-gradient(180deg, #e5e9f0 0%, #adb5c2 46%, #4b5260 52%, #d8dee8 100%);
+  border-color: #161920;
+}
+.sl1200-gold-plinth.chassis-black .sl1200-strobe-scale,
+.sl1200-gold-plinth.chassis-black .sl1200-pitch-reset span,
+.sl1200-gold-plinth.chassis-black .sl1200-pitch-lbl,
+.sl1200-gold-plinth.chassis-black .sl1200-brand-mark b,
+.sl1200-gold-plinth.chassis-black .sl1200-brand-mark span {
+  color: #d7c392;
+}
+
+.stage-expanded .sl1200-gold-plinth,
+.stage-zen .sl1200-gold-plinth {
+  width: 760px;
+}
+
+/* Top-Left Brushed-Champagne 45 RPM EP Adapter Puck */
+.sl1200-ep-adapter {
+  position: absolute;
+  top: 3.2%;
+  left: 2.4%;
+  width: 8.4%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, #cbbca0, #f8f2e6, #b8a787, #ece2cf, #a49272, #f5eee0, #cbbca0);
+  border: 2px solid #6b5d44;
+  box-shadow: 0 5px 12px rgba(48, 38, 22, 0.42), inset 0 1px 3px rgba(255, 255, 255, 0.78);
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.sl1200-ep-adapter::after {
+  content: "";
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #554116, #171208);
+  border: 1px solid #967226;
+}
+
+/* Giant Gold-Beveled Stroboscope Platter (Full uncropped circle + generous margin to gimbal & edges!) */
+.sl1200-platter-well {
+  position: absolute;
+  top: 6.2%;
+  left: 3.6%;
+  width: 63.2%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0b0c0f 65%, #382c12 88%, #1d1609 100%);
+  border: 2.5px solid #594417;
+  box-shadow:
+    0 14px 36px rgba(56, 40, 8, 0.55),
+    inset 0 0 0 3px rgba(255, 240, 188, 0.38);
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  isolation: isolate;
+}
+
+.sl1200-strobe-wrap {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sl1200-strobe-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Live Red Strobe Lamp Glow (Left Rim) & Ice-Blue Stylus Target Beam (Bottom-Right) */
+.sl1200-red-glow {
+  position: absolute;
+  left: -3%;
+  bottom: 13%;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 42, 28, 0.55) 0%, rgba(255, 36, 20, 0.22) 45%, transparent 72%);
+  pointer-events: none;
+  opacity: 0.12;
+  transition: opacity 0.35s ease;
+  z-index: 7;
+}
+.sl1200-red-glow.lit {
+  opacity: 0.92;
+}
+
+.sl1200-blue-glow {
+  position: absolute;
+  right: 17%;
+  bottom: 1%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 175, 255, 0.52) 0%, rgba(76, 130, 255, 0.2) 48%, transparent 74%);
+  pointer-events: none;
+  opacity: 0.08;
+  transition: opacity 0.35s ease;
+  z-index: 7;
+}
+.sl1200-blue-glow.lit {
+  opacity: 0.88;
+}
+
+/* Jet-Black 12" Vinyl LP Record with Rotating Center Album Cover Art */
+.sl1200-vinyl-disc {
+  position: relative;
+  width: 89.2%;
+  height: 89.2%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #181a1f 0%, #0e1013 48%, #0a0b0e 86%, #17191f 100%);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.92), 0 0 0 2px #090a0c;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  z-index: 5;
+}
+
+/* Realistic LP Track-Band Separator Rings (lead-in, song bands, run-out groove) */
+.sl1200-vinyl-disc.classic-black::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    transparent 0%,
+    transparent 37%,
+    rgba(255, 255, 255, 0.09) 37.3%,
+    transparent 38%,
+    transparent 55%,
+    rgba(255, 255, 255, 0.08) 55.4%,
+    transparent 56.1%,
+    transparent 74%,
+    rgba(255, 255, 255, 0.08) 74.4%,
+    transparent 75.1%,
+    transparent 93%,
+    rgba(255, 255, 255, 0.07) 93.4%,
+    transparent 94.2%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sl1200-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    transparent 0px,
+    transparent 1.6px,
+    rgba(255, 255, 255, 0.042) 2.1px,
+    transparent 3.1px
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sl1200-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 18deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.13) 22deg,
+    transparent 54deg,
+    transparent 190deg,
+    rgba(255, 255, 255, 0.11) 215deg,
+    transparent 248deg
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Spinning Circular Album Cover Art in the Center of the Black Vinyl Disc */
+.sl1200-center-cover {
+  position: relative;
+  width: 35.5%;
+  height: 35.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 38% 35%, #f5df9c, #c89c3d 75%, #7c5b18);
+  border: 2.5px solid #090a0d;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), inset 0 0 12px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.sl1200-center-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sl1200-cover-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10%;
+  color: #181307;
+}
+.sl1200-cover-fallback b {
+  font-size: clamp(14px, 2vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.sl1200-cover-fallback span {
+  font-size: clamp(6px, 0.72vw, 9px);
+  font-weight: 700;
+  margin-top: 2px;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picture-disc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Center Brushed-Steel Spindle */
+.sl1200-spindle {
+  position: absolute;
+  width: 3.9%;
+  height: 3.9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #ffffff, #a3aab8 62%, #242830);
+  border: 2px solid #08090c;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  z-index: 8;
+}
+
+/* Bottom-Left Knurled Black/Gold Power Strobe Dial */
+.sl1200-power-knob {
+  position: absolute;
+  bottom: 17.6%;
+  left: 2.4%;
+  width: 6.4%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #373a42, #111317 75%);
+  border: 2.5px solid #967225;
+  box-shadow: 0 5px 12px rgba(48, 34, 6, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 8;
+}
+.sl1200-power-knob .power-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4d2220;
+  margin-bottom: 1px;
+}
+.sl1200-power-knob.lit .power-dot {
+  background: #ff3b30;
+  box-shadow: 0 0 10px #ff3b30;
+}
+.sl1200-power-knob .power-lbl {
+  font-size: 7px;
+  font-weight: 800;
+  color: #f3e4bd;
+  letter-spacing: 0.04em;
+}
+
+.sl1200-strobe-scale {
+  position: absolute;
+  bottom: 13.8%;
+  left: 9.6%;
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 0.68vw, 9px);
+  font-weight: 800;
+  line-height: 1.18;
+  color: #14110a;
+  z-index: 6;
+}
+
+/* Recessed Champagne Square START · STOP Button (Bottom-Left) */
+.sl1200-start-btn {
+  position: absolute;
+  bottom: 3.0%;
+  left: 2.4%;
+  width: 9.5%;
+  height: 9.8%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f3ebdc 0%, #ded0b5 62%, #c9b796 100%);
+  border: 1.8px solid #30281b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 10px rgba(48, 38, 18, 0.36);
+  font-family: var(--font-sans);
+  font-size: clamp(7px, 0.78vw, 9.8px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #1e1911;
+  display: grid;
+  place-items: center;
+  z-index: 8;
+  transition: transform 0.1s ease, box-shadow 0.14s ease;
+}
+.sl1200-start-btn:hover {
+  filter: brightness(1.04);
+}
+.sl1200-start-btn:active,
+.sl1200-start-btn.lit {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(62, 50, 26, 0.32),
+    0 0 12px rgba(232, 210, 165, 0.6);
+}
+
+/* Twin Champagne 33 / 45 Speed Buttons */
+.sl1200-speed-row {
+  position: absolute;
+  bottom: 3.0%;
+  left: 13.0%;
+  display: flex;
+  gap: 5px;
+  z-index: 8;
+}
+.sl1200-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: clamp(16px, 2.2vw, 23px);
+  padding: 0 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f2eadb, #d8cab0);
+  border: 1.5px solid #2e261a;
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 0.8vw, 10px);
+  font-weight: 900;
+  color: #1d1810;
+}
+.sl1200-speed-led {
+  width: 9px;
+  height: 3.5px;
+  border-radius: 1px;
+  background: #4f412c;
+}
+.sl1200-speed-btn.active .sl1200-speed-led {
+  background: #e62a20;
+  box-shadow: 0 0 7px #ff3b30;
+}
+
+/* Authentic Textured Black Technics Felt Slipmat (when no album cover art) */
+.sl1200-vinyl-disc.slipmat-mode {
+  background:
+    radial-gradient(circle at 38% 32%, rgba(255,255,255,0.06), transparent 58%),
+    repeating-radial-gradient(circle, #181a1f 0px, #121418 2px, #1b1d22 3px);
+}
+.sl1200-slipmat-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  pointer-events: none;
+  z-index: 4;
+}
+.sl1200-slipmat-word {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 900;
+  font-size: clamp(22px, 5.4vw, 52px);
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+  color: rgba(154, 165, 178, 0.56);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  user-select: none;
+}
+.sl1200-slipmat-word.bot {
+  transform: rotate(180deg);
+}
+
+/* Pop-Up Brushed Silver Stylus Target Illuminator (tucked snug to platter rim, never overlapping Technics logo!) */
+.sl1200-target-light {
+  position: absolute;
+  bottom: 4.8%;
+  left: 51.6%;
+  width: 3.15%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #cfd6e2 56%, #778090 100%);
+  border: 1.5px solid #353b46;
+  box-shadow:
+    0 3px 8px rgba(18, 22, 28, 0.48),
+    inset 0 1px 2px rgba(255, 255, 255, 0.88);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+}
+.sl1200-target-cap {
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e8edf5, #8e97a8);
+  border: 1px solid rgba(30, 35, 44, 0.45);
+}
+.sl1200-target-beam {
+  position: absolute;
+  top: -135%;
+  left: -40%;
+  width: 120%;
+  height: 150%;
+  background: radial-gradient(ellipse at bottom right, rgba(215, 232, 255, 0.72), rgba(120, 175, 255, 0.25) 45%, transparent 72%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.sl1200-target-light.lit {
+  box-shadow:
+    0 0 14px rgba(165, 210, 255, 0.92),
+    0 3px 8px rgba(18, 22, 28, 0.48),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+.sl1200-target-light.lit .sl1200-target-cap {
+  background: radial-gradient(circle, #ffffff 10%, #bfe0ff 70%, #6ba8ff 100%);
+  box-shadow: 0 0 8px rgba(190, 225, 255, 0.95);
+}
+.sl1200-target-light.lit .sl1200-target-beam {
+  opacity: 0.92;
+}
+
+/* Top-Right Recessed Tonearm Gimbal Base & S-Arm — ALWAYS ON TOP of spinning vinyl disc & sheen! */
+.sl1200-gimbal-well {
+  position: absolute;
+  top: 4.8%;
+  right: 2.4%;
+  width: 23.6%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 44%, #dfd3bc 0%, #c2b294 56%, #948466 86%, #594e3a 100%);
+  border: 2px solid #74654a;
+  box-shadow: inset 0 6px 18px rgba(52, 42, 24, 0.5), 0 2px 0 rgba(255, 252, 242, 0.78);
+  display: grid;
+  place-items: center;
+  z-index: 60 !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+.sl1200-height-ring {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c8b89a 46%, #1a1814 50%, #2b2720 68%, #14120f 74%, transparent 76%);
+  border: 1.5px solid #574a33;
+  position: relative;
+}
+
+.sl1200-antiskate {
+  position: absolute;
+  top: 35%;
+  right: -5%;
+  width: 24%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3d4048, #14161b 78%);
+  border: 2px solid #948365;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.sl1200-arm-pivot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 317%;
+  margin-left: -58%;
+  margin-top: -47.2%;
+  transform-origin: 57.8% 14.9%;
+  z-index: 70 !important;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+  filter: drop-shadow(-6px 11px 11px rgba(18, 15, 10, 0.52));
+}
+.sl1200-arm-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Right Pitch Control Panel (Clean clearance below gimbal & above bottom plaque!) */
+.sl1200-pitch-x2 {
+  position: absolute;
+  top: 41.2%;
+  right: 3.8%;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f2eadb, #d8cab0);
+  border: 1.5px solid #2e261a;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 900;
+  color: #1e1911;
+  z-index: 7;
+}
+
+.sl1200-pitch-reset {
+  position: absolute;
+  bottom: 19.5%;
+  right: 11.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  z-index: 7;
+}
+.sl1200-reset-dot {
+  width: clamp(15px, 2vw, 22px);
+  height: clamp(15px, 2vw, 22px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #f8f2e4, #d2c2a3 70%, #8a7b5f);
+  border: 1.5px solid #352c1d;
+  box-shadow: 0 3px 7px rgba(52, 42, 22, 0.42);
+}
+.sl1200-pitch-reset span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  color: #14110b;
+}
+
+.sl1200-pitch-well {
+  position: absolute;
+  top: 48.2%;
+  right: 4.0%;
+  bottom: 15.0%;
+  width: 5.0%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c9b898, #ece3d2 50%, #bfb090);
+  border: 1.5px solid #453a28;
+  box-shadow: inset 0 2px 6px rgba(54, 44, 24, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 12;
+}
+.sl1200-pitch-well::before {
+  content: "";
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  width: 4px;
+  background: #14110a;
+  border-radius: 2px;
+}
+.sl1200-vol-fill {
+  position: absolute;
+  bottom: 8%;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f0c97a 0%, #23d96c 100%);
+  box-shadow: 0 0 6px rgba(35, 217, 108, 0.45);
+  pointer-events: none;
+  z-index: 1;
+}
+.sl1200-vol-sign {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1;
+  color: #14110a;
+  pointer-events: none;
+  z-index: 2;
+}
+.sl1200-vol-sign.top { top: 2px; }
+.sl1200-vol-sign.bot { bottom: 2px; }
+.sl1200-pitch-led {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 3.5px;
+  border-radius: 1px;
+  background: #23d96c;
+  box-shadow: 0 0 8px #23d96c;
+  pointer-events: none;
+}
+.sl1200-pitch-led.muted {
+  background: #ef6f6c;
+  box-shadow: 0 0 7px #ef6f6c;
+}
+.sl1200-pitch-cap {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 90%;
+  height: 14%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f8f2e4 0%, #d4c4a6 45%, #8a7a5c 52%, #eee5d3 100%);
+  border: 1.5px solid #352c1d;
+  box-shadow: 0 4px 9px rgba(42, 34, 18, 0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sl1200-pitch-lbl {
+  position: absolute;
+  bottom: 11.4%;
+  right: 3.6%;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  color: #14110a;
+  z-index: 7;
+}
+
+/* Bottom-Right Technics SL-1200MK7 Engraving — strictly right of the Stylus Illuminator, zero overlap! */
+.sl1200-brand-mark {
+  position: absolute;
+  bottom: 3.0%;
+  right: 17.2%;
+  text-align: right;
+  z-index: 7;
+  pointer-events: none;
+}
+.sl1200-gold-plinth.chassis-silver .sl1200-brand-mark {
+  right: 4.0%;
+  bottom: 3.4%;
+  text-align: right;
+}
+.sl1200-brand-mark b {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: clamp(12px, 1.55vw, 18px);
+  font-weight: 900;
+  color: #14171d;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+.sl1200-brand-mark span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(5.8px, 0.56vw, 7.6px);
+  font-weight: 800;
+  color: #252a34;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.sl1200-gold-plaque {
+  position: absolute;
+  bottom: 2.8%;
+  right: 3.0%;
+  width: 12.6%;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1b1812, #0d0c09);
+  border: 1.5px solid #8c6a22;
+  text-align: center;
+  z-index: 7;
+}
+.sl1200-gold-plaque .gp-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(7.5px, 0.9vw, 11px);
+  color: #f6df98;
+  line-height: 1.1;
+}
+.sl1200-gold-plaque .gp-sub {
+  margin-top: 2px;
+  padding: 1px 3px;
+  background: #f2d88b;
+  color: #181308;
+  font-family: var(--font-mono);
+  font-size: clamp(4.8px, 0.45vw, 6.2px);
+  font-weight: 900;
+}
+
+/* ==========================================================================
+   DECK 3: AKAI GX-635D PHOTOREALISTIC REEL-TO-REEL TAPE DECK
+   Brushed Silver/Champagne/Black Aluminum + Walnut Wood Side Cheeks +
+   Twin 10.5" Maxell NAB Reels + Cream Feather-Touch Matrix + Amber VU Meters
+   ========================================================================== */
+.akai-gx635-unit {
+  position: relative;
+  width: 620px;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.stage-expanded .akai-gx635-unit,
+.stage-zen .akai-gx635-unit {
+  width: 620px;
+}
+
+/* Upper Canvas Wrapper (+10% taller presence) + Interactive Pitch & Reset Hit Zones */
+.akai-upper-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 920 / 576;
+  z-index: 3;
+}
+.akai-upper-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.akai-canvas-hit {
+  position: absolute;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 5;
+  transition: box-shadow 0.16s ease;
+}
+.akai-canvas-hit:hover {
+  box-shadow: 0 0 0 2px rgba(226, 183, 110, 0.72), 0 0 12px rgba(226, 183, 110, 0.35);
+}
+.akai-hit-pitch {
+  left: 47.4%;
+  top: 50.8%;
+  width: 5.2%;
+  aspect-ratio: 1 / 1;
+  cursor: ns-resize;
+}
+.akai-hit-reset {
+  left: 55.2%;
+  top: 62.8%;
+  width: 2.6%;
+  aspect-ratio: 1 / 1;
+}
+
+/* Lower Shell: Matches exact width of upper walnut cheeks (x=68..852 out of 920 = 85.22%)! */
+.akai-lower-shell {
+  width: 85.22%;
+  max-width: 85.22%;
+  box-sizing: border-box;
+  margin-top: -1px;
+  display: grid;
+  grid-template-columns: 3.57% minmax(0, 1fr) 3.57%;
+  align-items: stretch;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+}
+
+.akai-wood-cheek {
+  background: linear-gradient(90deg, #9c6d45 0%, #835633 48%, #674225 100%);
+  position: relative;
+  border-bottom: 4px solid #3c2413;
+}
+.akai-wood-cheek.right {
+  background: linear-gradient(90deg, #674225 0%, #835633 52%, #a6764c 100%);
+  border-radius: 0 0 4px 0;
+}
+.akai-wood-cheek.left {
+  border-radius: 0 0 0 4px;
+}
+.akai-gx635-unit.chassis-black .akai-wood-cheek {
+  background: linear-gradient(90deg, #4b3322 0%, #332116 55%, #1e130c 100%);
+  border-bottom-color: #100905;
+}
+
+.akai-rubber-feet {
+  width: 85.22%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 5.5%;
+  box-sizing: border-box;
+  margin-top: -1px;
+  position: relative;
+  z-index: 1;
+}
+.akai-rubber-feet span {
+  width: 34px;
+  height: 11px;
+  border-radius: 1px 1px 5px 5px;
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+  background: linear-gradient(90deg, #563119 0%, #8c5832 28%, #b07549 48%, #774725 76%, #452410 100%);
+  border-top: 1.5px solid #351b0b;
+  border-bottom: 1.5px solid #2d1608;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 186, 0.28), 0 4px 10px rgba(0, 0, 0, 0.72);
+}
+.akai-gx635-unit.chassis-black .akai-rubber-feet span {
+  background: linear-gradient(90deg, #4b2b16 0%, #744627 32%, #925c36 52%, #633a1e 78%, #3a1f0e 100%);
+}
+
+/* Lower Brushed-Aluminum Faceplate (Default Silver Aluminum matching reference photo!) */
+.akai-lower-plate {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #d6dbe3;
+  background-image:
+    var(--tex-metal-silver, none),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(212, 218, 228, 0.14) 48%, rgba(162, 170, 184, 0.38) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-top: 1px solid rgba(30, 36, 46, 0.28);
+  border-bottom: 4px solid #757e8e;
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #141820;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+
+.akai-gx635-unit.chassis-champagne .akai-lower-plate {
+  background-color: #dfd2ba;
+  background-image:
+    var(--tex-metal-champagne, none),
+    linear-gradient(180deg, rgba(255, 250, 238, 0.4) 0%, rgba(220, 206, 180, 0.14) 50%, rgba(170, 152, 120, 0.38) 100%);
+  border-bottom-color: #847252;
+  color: #1b150c;
+}
+
+.akai-gx635-unit.chassis-black .akai-lower-plate {
+  background-color: #14171d;
+  background-image:
+    var(--tex-metal-black, none),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(18, 20, 26, 0.25) 50%, rgba(6, 7, 10, 0.55) 100%);
+  border-top-color: rgba(255, 255, 255, 0.12);
+  border-bottom-color: #050608;
+  color: #e6ecf6;
+}
+.akai-gx635-unit.chassis-black .akai-silk,
+.akai-gx635-unit.chassis-black .akai-logo-word,
+.akai-gx635-unit.chassis-black .akai-model-spec,
+.akai-gx635-unit.chassis-black .akai-led-item {
+  color: #dce4f2;
+}
+
+.akai-silk {
+  font-family: var(--font-sans);
+  font-size: clamp(6.2px, 0.56vw, 7.8px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #1a1f28;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ROW 1: Mid Control Strip + AKAI Branding | 4-over-3 Cream Feather-Touch Matrix (-15% compact!) */
+.akai-mid-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+  gap: 8px;
+  align-items: end;
+  min-width: 0;
+}
+
+.akai-mid-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+}
+
+.akai-switch-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.akai-sw-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.akai-sw-col .akai-silk {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Uniform 20x20 size for Power, Reel, Speed, and Rev OFF buttons */
+.akai-chrome-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffffff, #b6becb 62%, #525968 100%);
+  border: 1.5px solid #2e3440;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.akai-chrome-btn:hover { transform: scale(1.08); }
+.akai-chrome-btn.lit-green {
+  box-shadow: 0 0 8px rgba(52, 224, 144, 0.82), inset 0 0 0 2px #36df90;
+}
+.akai-chrome-btn.lit-amber {
+  box-shadow: 0 0 8px rgba(246, 178, 72, 0.85), inset 0 0 0 2px #f5b44e;
+}
+
+.akai-dial-mini {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(from 15deg, #c6cdd8, #f8fafd, #8a92a1, #e8edf5, #9aa2b2, #f5f7fb);
+  border: 1.5px solid #343a46;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+}
+.akai-dial-mini i {
+  width: 2px;
+  height: 7.5px;
+  background: #1c2028;
+  border-radius: 1px;
+  transition: transform 0.16s ease;
+}
+.akai-dial-mini.pos-a i { transform: rotate(-35deg) translateY(-3px); }
+.akai-dial-mini.pos-b i { transform: rotate(35deg) translateY(-3px); }
+
+/* Signature AKAI Orange Lever Tab (Matching the bright orange switch in reference photo!) */
+.akai-orange-tab {
+  width: 14px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ff8f3a 0%, #e85f1c 58%, #b23a0c 100%);
+  border: 1.5px solid #3a1a08;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 228, 196, 0.72);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.akai-orange-tab.active {
+  transform: translateY(1px);
+  box-shadow: 0 0 12px rgba(255, 118, 42, 0.9), inset 0 1px 0 rgba(255, 236, 210, 0.9);
+}
+
+.akai-brand-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding-top: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+.akai-logo-word {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(12px, 1.3vw, 16px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #14171f;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.akai-model-spec {
+  font-family: var(--font-sans);
+  font-size: clamp(6px, 0.56vw, 7.6px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #2b313e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Iconic AKAI 4-over-3 Cream Illuminated Feather-Touch Transport Matrix */
+.akai-transport-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 5px;
+  border-radius: 5px;
+  background: rgba(16, 20, 28, 0.12);
+  border: 1px solid rgba(20, 24, 32, 0.24);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+  min-width: 0;
+}
+
+.akai-led-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: 1px;
+  gap: 2px;
+}
+.akai-led-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 6.2px;
+  font-weight: 800;
+  color: #1f242e;
+  white-space: nowrap;
+}
+.akai-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2c313c;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  display: inline-block;
+}
+.akai-led.green { background: #3ce68e; box-shadow: 0 0 8px #3ce68e; }
+.akai-led.amber { background: #f8b848; box-shadow: 0 0 8px #f8b848; }
+.akai-led.red { background: #f0483e; box-shadow: 0 0 8px #f0483e; }
+
+.akai-ft-row {
+  display: grid;
+  gap: 4px;
+}
+.akai-ft-top {
+  grid-template-columns: repeat(4, 1fr);
+}
+.akai-ft-bot {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Authentic Cream-Champagne Beveled Square Feather-Touch Keys (-15% refined size!) */
+.akai-ft-key {
+  min-width: 0;
+  height: clamp(18px, 1.9vw, 23px);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fdfaf0 0%, #ece3ce 54%, #d2c5a8 100%);
+  border: 1.5px solid #2b261e;
+  border-bottom-width: 2px;
+  color: #1a1611;
+  font-size: clamp(7.8px, 0.72vw, 9.5px);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 0.08s ease, box-shadow 0.14s ease, filter 0.12s ease;
+}
+.akai-ft-key:hover {
+  filter: brightness(1.04);
+}
+.akai-ft-key:active {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+.akai-ft-key.active-play {
+  background: linear-gradient(180deg, #fff5d6 0%, #f0c972 58%, #cca042 100%);
+  box-shadow: 0 0 12px rgba(240, 198, 102, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+}
+.akai-ft-key.active-pause {
+  background: linear-gradient(180deg, #fff3dc 0%, #e5c68a 60%, #c19f5e 100%);
+}
+
+/* ROW 2: Twin Warm Amber VU Meters Left + Twin Large Concentric Metal Knobs Right */
+.akai-main-bay {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.akai-vu-cluster {
+  min-width: 0;
+}
+
+.akai-vu-housing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+  padding: 5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #1b1e24, #0d0f13 60%, #242832);
+  border: 2px solid #596170;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.65);
+  min-width: 0;
+}
+
+.akai-vu-pane {
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1.5px solid #3a3224;
+  box-shadow: 0 0 14px rgba(232, 212, 174, 0.28);
+  min-width: 0;
+}
+.akai-vu-pane canvas {
+  width: 100%;
+  height: clamp(48px, 5.5vw, 65px);
+  display: block;
+}
+
+.akai-knobs-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.akai-big-knobs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.akai-knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.akai-knob-unit .akai-silk {
+  width: 100%;
+  text-align: center;
+  font-size: clamp(5.6px, 0.52vw, 7.2px);
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.akai-big-knob-ring {
+  position: relative;
+  width: clamp(52px, 5.8vw, 70px);
+  height: clamp(52px, 5.8vw, 70px);
+  display: grid;
+  place-items: center;
+  cursor: ns-resize;
+}
+
+.akai-big-knob {
+  position: relative;
+  z-index: 2;
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, #b8c0ce, #fafcff, #7d8594, #e9eef6, #8b94a4, #f5f7fb, #b8c0ce);
+  border: 2px solid #2e3440;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+}
+
+/* Concentric Dual-Ring Machined AKAI Output/Rec Knob Cap */
+.akai-big-knob-inner {
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  background: conic-gradient(from 110deg, #d2d7e0, #ffffff, #959daa, #eef1f7, #a2aab8, #ffffff);
+  border: 1.5px solid #484f5e;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.38);
+  display: grid;
+  place-items: center;
+}
+.akai-big-knob-ptr {
+  width: 2.5px;
+  height: 11px;
+  border-radius: 2px;
+  background: #c82b24;
+  transform: translateY(-7px);
+}
+
+.akai-mic-jacks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.akai-jack-chrome {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #060709 42%, #3a404c 56%, #d5dce8 76%, #666e7d 92%, #242830 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  display: inline-block;
+}
+.akai-jack-chrome.big {
+  width: 19px;
+  height: 19px;
+}
+
+/* ROW 3: Bottom Edge Miniature Chrome Switches & Headphone Jack */
+.akai-bottom-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 2px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(24, 30, 40, 0.18);
+  min-width: 0;
+}
+.akai-gx635-unit.chassis-black .akai-bottom-strip {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.akai-bot-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.akai-bot-item .akai-silk {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.akai-mini-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #c2c8d2, #ffffff, #88909e, #edf1f7, #9aa2b0, #ffffff);
+  border: 1.5px solid #353b47;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.36);
+  display: grid;
+  place-items: center;
+}
+.akai-mini-knob i {
+  width: 2px;
+  height: 7px;
+  background: #1b1f28;
+  transform: translateY(-3px);
+}
+.akai-mini-knob.active {
+  box-shadow: 0 0 8px rgba(239, 111, 108, 0.85), inset 0 0 0 1.5px #ef6f6c;
+}
+
+/* Miniature Chrome Bat Lever Switch */
+.akai-bat-switch {
+  width: 14px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #161920, #2c323e 50%, #12151b);
+  border: 1px solid #596170;
+  padding: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+.akai-bat-switch span {
+  width: 100%;
+  height: 50%;
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, #ffffff, #c5ccd8 60%, #7d8594);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.akai-bat-switch.on span {
+  transform: translateY(90%);
+  background: linear-gradient(180deg, #fff2cc, #e5b864 60%, #a0762a);
+}
+
+/* ==========================================================================
+   DECK 4: PIONEER CT-F1000 STEREO CASSETTE DECK (3 Finishes + Balanced 3D Layout)
+   Zero clipping: balanced proportions for Piano Keys, Power lever & CT-F1000 logo
+   ========================================================================== */
+.ctf1000-unit {
+  position: relative;
+  width: 940px;
+  border-radius: 7px;
+  /* Genuine Horizontal Hairline Brushed Aluminum Faceplate (matching Pioneer CT-F1000 photo!) */
+  background-color: #d7dbe2;
+  background-image:
+    var(--tex-metal-silver, none),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(220, 224, 232, 0.12) 28%, rgba(242, 245, 249, 0.24) 62%, rgba(176, 182, 194, 0.42) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-bottom: 6px solid #777f8e;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.65),
+    0 34px 72px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.2);
+  padding: 20px 20px 19px;
+  color: #161a22;
+  display: grid;
+  grid-template-columns: 44.5% 53.5%;
+  gap: 2%;
+  align-items: stretch;
+  transition: width 0.24s ease;
+}
+
+.ctf1000-unit.chassis-champagne {
+  background-color: #dfd3bc;
+  background-image:
+    var(--tex-metal-champagne, none),
+    linear-gradient(180deg, rgba(255, 251, 240, 0.46) 0%, rgba(226, 214, 190, 0.14) 34%, rgba(246, 238, 220, 0.24) 66%, rgba(182, 164, 132, 0.42) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #c8b694;
+  border-bottom-color: #7d6d4e;
+  color: #1d170f;
+}
+.ctf1000-unit.chassis-champagne .ctf-piano-bank {
+  background-color: #d6c8ad;
+  background-image:
+    var(--tex-metal-champagne, none),
+    linear-gradient(180deg, rgba(164, 146, 112, 0.35) 0%, rgba(248, 240, 224, 0.28) 32%, rgba(184, 166, 132, 0.34) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #6b5b40;
+}
+.ctf1000-unit.chassis-champagne .ctf-pkey {
+  background: linear-gradient(180deg, #faf5ea 0%, #e5d8bf 52%, #cbb996 86%, #a3906c 100%);
+  border-bottom-color: #78684a;
+}
+
+.ctf1000-unit.chassis-black {
+  background-color: #16191f;
+  background-image:
+    var(--tex-metal-black, none),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 23, 29, 0.2) 40%, rgba(10, 12, 16, 0.45) 75%, rgba(6, 7, 10, 0.65) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border-color: #3a404d;
+  border-bottom-color: #050608;
+  color: #e6ebf5;
+}
+.ctf1000-unit.chassis-black .ctf-silk,
+.ctf1000-unit.chassis-black .ctf-lever-labels,
+.ctf1000-unit.chassis-black .ctf-brand-pioneer,
+.ctf1000-unit.chassis-black .ctf-brand-model {
+  color: #eef3fc;
+}
+.ctf1000-unit.chassis-black .ctf-piano-bank {
+  background: linear-gradient(180deg, #272b34 0%, #191c23 100%);
+  border-color: #3a404e;
+}
+.ctf1000-unit.chassis-black .ctf-big-knob-ring {
+  border-color: rgba(226, 183, 110, 0.35);
+}
+.ctf1000-unit.chassis-black .ctf-brand-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.stage-expanded .ctf1000-unit,
+.stage-zen .ctf1000-unit {
+  width: 940px;
+}
+
+.ctf-silk {
+  font-family: var(--font-sans);
+  font-size: clamp(6.8px, 0.68vw, 9.2px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #11151d;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- LEFT COLUMN: Pitch/Power + Open Cassette Bay + Piano Keys ---------- */
+.ctf-left-col {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ctf-far-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  padding-bottom: 6px;
+}
+
+.ctf-mini-knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctf-mini-knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #c2c7d0, #f5f7fb, #8a919e, #eceff5, #9aa2b0, #f4f6fa);
+  border: 1.5px solid #484f5c;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+}
+.ctf-mini-knob i {
+  width: 2px;
+  height: 8px;
+  background: #b92c28;
+  transform: translateY(-4px);
+  border-radius: 1px;
+}
+
+/* Authentic Chrome Vertical Lever Toggle Switch */
+.ctf-lever-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ctf-lever-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ctf-lever-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 32px;
+  font-size: 8px;
+  font-weight: 800;
+  color: #12161f;
+}
+
+.ctf-lever-slot {
+  width: 16px;
+  height: 34px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #0b0d11, #262b35 50%, #0d1015);
+  border: 1px solid #545b68;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  position: relative;
+  padding: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ctf-lever-bat {
+  width: 100%;
+  height: 50%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #c4cbd6 55%, #7c8492 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ctf-lever-slot.on .ctf-lever-bat {
+  transform: translateY(96%);
+  background: linear-gradient(180deg, #fff5dc 0%, #e0b96e 55%, #9d7732 100%);
+}
+
+/* Cassette Mechanism Bay + Piano Transport Keys */
+.ctf-bay-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.ctf-cass-canvas-wrap {
+  width: 100%;
+  aspect-ratio: 440 / 315;
+  position: relative;
+}
+
+.ctf-cass-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Sculpted Brushed-Silver Mechanical Piano Keys (REW / FF / STOP / PLAY / REC) */
+.ctf-piano-bank {
+  background-color: #c8cdd6;
+  background-image:
+    var(--tex-metal-silver, none),
+    linear-gradient(180deg, rgba(145, 152, 165, 0.42) 0%, rgba(244, 247, 252, 0.35) 26%, rgba(176, 182, 194, 0.36) 100%);
+  background-size: 256px 256px, 100% 100%;
+  background-blend-mode: overlay, normal;
+  border: 1.5px solid #404654;
+  border-top: 2px solid #262b34;
+  border-radius: 0 0 5px 5px;
+  padding: 5px 6px 8px;
+  box-shadow: 2px 10px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ctf-piano-labels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  margin-bottom: 3px;
+}
+
+.ctf-piano-labels span.rec-lbl {
+  color: #c22822;
+}
+
+.ctf-piano-keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  background: #171a20;
+  padding: 2.5px;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.ctf-pkey {
+  height: 46px;
+  border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(180deg, #f3f5f8 0%, #dde1e8 48%, #c5cbd6 82%, #989fab 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid #6c7382;
+  box-shadow: inset 0 1px 0 #ffffff, 0 3px 6px rgba(0, 0, 0, 0.45);
+  color: #191d24;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, filter 0.14s ease, border-bottom-width 0.1s ease;
+}
+
+.ctf-pkey:hover {
+  filter: brightness(1.04);
+}
+
+.ctf-pkey.active,
+.ctf-pkey:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  background: linear-gradient(180deg, #ece0c2 0%, #d8c290 58%, #b3985c 100%);
+  color: #151006;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.ctf-pkey.rec-key {
+  color: #c92620;
+}
+
+/* ---------- RIGHT COLUMN: Dual VU Meters + LEDs + Knobs + Toggle Row ---------- */
+.ctf-right-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Top Row: Dual Warm-Cream Analog VU Meters + Vertical 4-LED Column */
+.ctf-meters-row {
+  display: grid;
+  grid-template-columns: 1fr 38px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.ctf-vu-bezel {
+  background: linear-gradient(180deg, #f4f6fa 0%, #b8bfcb 24%, #4f5664 52%, #e0e4ec 82%, #8a92a0 100%);
+  border: 1.5px solid #262a33;
+  border-radius: 4px;
+  padding: 4px;
+  box-shadow:
+    3px 7px 14px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 2px #1c2027;
+}
+
+.ctf-vu-bezel canvas {
+  width: 100%;
+  height: 104px;
+  display: block;
+  border-radius: 1.5px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.ctf-led-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.ctf-led-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ctf-jewel {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #353b46;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  background: #3d1d1c;
+  transition: background 0.08s, box-shadow 0.08s;
+}
+.ctf-jewel.red-on {
+  background: #ff3b30;
+  box-shadow: 0 0 10px #ff3b30, inset 0 1px 2px #fff;
+}
+.ctf-jewel.green-off {
+  background: #1a3826;
+}
+.ctf-jewel.green-on {
+  background: #32e66b;
+  box-shadow: 0 0 9px #32e66b, inset 0 1px 2px #eafff0;
+}
+
+/* Middle Row: 000 Counter + 3 Big Knurled Silver Knobs + Mic Jacks */
+.ctf-mid-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 28px;
+  gap: 10px;
+  align-items: center;
+}
+
+.ctf-counter-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.ctf-counter-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctf-drum-3 {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px 5px;
+  background: #0d0f13;
+  border: 2px solid #444a57;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #f3f5f8;
+  box-shadow: inset 0 2px 6px #000;
+}
+.ctf-drum-3 span {
+  background: linear-gradient(180deg, #16191f, #2e3440 50%, #111318);
+  padding: 0 3px;
+  border-radius: 1.5px;
+}
+
+.ctf-tiny-push {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #9fa6b4 70%, #4b5260);
+  border: 1.5px solid #353b47;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.38);
+}
+
+.ctf-big-knobs-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ctf-big-knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ctf-big-knob-ring {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+}
+.ctf-knob-scale-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ctf-big-knob {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  /* Knurled outer chrome skirt + lathe-turned brushed-aluminum face (matches CT-F1000 photo!) */
+  background:
+    radial-gradient(circle at 50% 50%, transparent 66%, rgba(16, 20, 28, 0.38) 67%, rgba(16, 20, 28, 0.38) 69%, transparent 70%),
+    conic-gradient(from 12deg, #c4c9d3, #fbfcfe, #8a92a0, #f0f3f8, #9199a8, #f9fafd, #b8c0cc, #eef2f7, #c4c9d3);
+  border: 2px solid #484f5e;
+  box-shadow:
+    0 0 0 3px rgba(34, 38, 46, 0.36),
+    3px 9px 16px rgba(0, 0, 0, 0.46),
+    inset 0 1px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.26);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+.ctf-big-knob::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.55) 0deg 3deg, rgba(20, 24, 32, 0.72) 3deg 6deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  pointer-events: none;
+}
+.ctf-big-knob.interactive {
+  cursor: ns-resize;
+}
+.ctf-big-knob-rot {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.ctf-big-knob-ptr {
+  width: 2.5px;
+  height: 14px;
+  background: #c82924;
+  border-radius: 2px;
+  transform: translateY(-11px);
+}
+
+.ctf-mic-jacks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctf-jack-chrome {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #06070a 40%, #444a56 54%, #dce1ea 76%, #59606e 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Bottom Row: Toggle Switches + DSP Manager + Pioneer CT-F1000 Signature */
+.ctf-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ctf-toggles-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex: 1;
+  gap: 6px;
+}
+
+.ctf-brand-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(30, 35, 45, 0.16);
+}
+
+.ctf-brand-pioneer {
+  font-family: "Segoe UI", sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #191d24;
+}
+
+.ctf-brand-model {
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: #191d24;
+}
+
+.cassette-themes { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; }
+.swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; transition: transform 0.14s; }
+.swatch.active { border-color: var(--accent); transform: scale(1.14); }
+
+@media (max-width: 1160px) and (min-width: 821px) {
+  .stage-main-grid { grid-template-columns: minmax(0, 1fr) 256px; gap: 9px; }
+}
+@media (max-width: 820px) {
+  .stage-main-grid { grid-template-columns: 1fr; }
+  .modern-layout { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+}
+
+/* ==========================================================================
+   4-PAGE CIRCULAR HORIZONTAL SWIPE CAROUSEL (Player -> Lyric -> Artist -> Metadata)
+   ========================================================================== */
+.stage-swipe-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgba(12, 15, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.stage-swipe-pill {
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.stage-swipe-pill:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+.stage-swipe-pill.active {
+  background: rgba(226, 183, 110, 0.2);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(226, 183, 110, 0.42);
+}
+
+.stage-swipe-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.stage-swipe-page {
+  display: none;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  will-change: transform, opacity;
+}
+.stage-swipe-page.active {
+  display: flex;
+  flex-direction: column;
+}
+.stage-swipe-page.stage-swipe-player.active {
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.stage-swipe-page.stage-swipe-player.active.is-zoomed-in {
+  overflow: auto;
+}
+.stage-deck-zoom-wrap {
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: scale(calc(var(--auto-fit-scale, 1) * var(--deck-zoom, 1)));
+  transform-origin: center center;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.stage-swipe-page.stage-swipe-info.active {
+  justify-content: stretch;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.stage-swipe-page.swipe-in-from-right {
+  animation: stageSwipeFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stage-swipe-page.swipe-in-from-left {
+  animation: stageSwipeFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stageSwipeFromRight {
+  from { opacity: 0.35; transform: translate3d(38px, 0, 0); }
+  to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+}
+@keyframes stageSwipeFromLeft {
+  from { opacity: 0.35; transform: translate3d(-38px, 0, 0); }
+  to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+}
+
+.stage-swipe-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 19, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+}
+
+.swipe-dedicated-shell {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.swipe-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.swipe-page-head-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.swipe-page-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.swipe-page-track {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swipe-page-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stage-swipe-card .info-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px;
+}
+
+.stage-swipe-card .lyrics-view-body {
+  text-align: center;
+  line-height: 1.78;
+  padding: 24px 6px 46%;
+}
+
+.stage-swipe-card .lyric-line {
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.stage-swipe-card .lyric-line.active {
+  font-size: 1.12em;
+}

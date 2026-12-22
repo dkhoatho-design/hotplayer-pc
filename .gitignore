@@ -1,0 +1,35 @@
+# Rust & Python build caches
+aurelia-rust/target/
+build/
+dist/
+__pycache__/
+*.pyc
+*.rs.bk
+
+# Personal library data & demo media (never commit!)
+data/
+demo_media/
+*.db
+*.db-wal
+*.db-shm
+
+# Separate Android project & release binaries (publish via GitHub Releases)
+android/
+*.exe
+*.apk
+*.aab
+*.idsig
+*.zip
+*.jks
+*.keystore
+
+# Logs, secrets & temp files
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

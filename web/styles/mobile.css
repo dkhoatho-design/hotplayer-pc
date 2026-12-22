@@ -1,0 +1,1622 @@
+/* ==========================================================================
+   AURELIA — Dedicated Dual Phone Interfaces: Portrait Mode & Landscape Mode
+   1. Phone Portrait  (tall 1-handed Hi-Fi layout + stacked vintage decks)
+   2. Phone Landscape (widescreen tabletop Hi-Fi stereo rack cockpit)
+   Desktop (>= 961px wide & >= 541px tall) remains 100% untouched.
+   ========================================================================== */
+
+.mobile-menu-btn,
+.stage-mobile-menu-btn,
+.mobile-rotate-pill {
+  display: none;
+}
+
+.mobile-nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 55;
+}
+
+/* ==========================================================================
+   SHARED PHONE INFRASTRUCTURE (Portrait + Landscape)
+   ========================================================================== */
+@media (max-width: 960px) and (orientation: portrait),
+       (max-height: 540px) and (orientation: landscape) {
+  html, body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr var(--playerbar-h);
+    height: 100dvh;
+    width: 100vw;
+  }
+
+  .workspace {
+    grid-column: 1 / 2 !important;
+    min-height: 0;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(276px, 82vw);
+    z-index: 60;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-106%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 18px 0 44px rgba(0, 0, 0, 0.72);
+  }
+
+  body.mobile-nav-open .sidebar {
+    transform: translateX(0);
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  body.mobile-nav-open .mobile-nav-backdrop {
+    display: block;
+  }
+
+  .topbar-mode-switcher,
+  .stage-layout-toggles,
+  #btnStageOutputPick,
+  #btnShuffle,
+  #btnRepeat,
+  #btnWasapiToggle,
+  .vol-box,
+  #btnExpandStage,
+  #pbFavBtn,
+  .tech-badge {
+    display: none !important;
+  }
+
+  .mobile-rotate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: rgba(226, 183, 110, 0.16);
+    border: 1px solid rgba(226, 183, 110, 0.42);
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .queue-drawer,
+  .eq-drawer,
+  .lyrics-drawer {
+    width: min(94vw, 420px) !important;
+    max-width: 94vw !important;
+  }
+
+  .dialog-modal {
+    width: min(92vw, 420px) !important;
+  }
+
+  .stage-deck-zoom-wrap {
+    width: 100% !important;
+  }
+
+  .stage-mode-tabs-wrap {
+    display: flex !important;
+  }
+
+  .mode-dropdown-menu {
+    max-width: calc(100vw - 16px);
+  }
+  .mode-dropdown-menu .stage-tab,
+  .mode-dropdown-menu .mode-pill {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   MODE 1: PHONE PORTRAIT LAYOUT (Zero-Scroll Single-Screen Hi-Fi Fit!)
+   Budgeted for 360x720 .. 430x932 portrait phones so every deck fits 100%.
+   ========================================================================== */
+@media (max-width: 960px) and (orientation: portrait) {
+  :root {
+    --topbar-h: 46px;
+    --playerbar-h: calc(94px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+    gap: 6px;
+  }
+
+  .topbar-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .topbar-title-wrap {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .page-title {
+    font-size: 14.5px;
+  }
+
+  .page-subtitle {
+    display: none;
+  }
+
+  /* On Stage view, hide redundant topbar & show inline ☰ button beside mode tabs to maximize Player height! */
+  body.view-stage .topbar {
+    display: none !important;
+  }
+
+  body.view-stage .stage-mobile-menu-btn {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .topbar-right {
+    gap: 5px;
+  }
+
+  .search-box {
+    width: clamp(104px, 30vw, 165px);
+  }
+
+  .search-box input {
+    height: 32px;
+    font-size: 12px;
+    padding: 0 8px 0 28px;
+  }
+
+  .topbar-right .btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .topbar-right .btn span:last-child {
+    display: none;
+  }
+
+  .content-area {
+    padding: 8px 10px 10px !important;
+  }
+
+  body.view-stage .content-area {
+    padding: 4px 6px 2px !important;
+    overflow: hidden;
+  }
+
+  /* Compact 2-Row Portrait Player Bar (+10% Taller & Crystal-Clear Buttons) */
+  .player-bar {
+    grid-column: 1 / 2 !important;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: 48px 24px;
+    align-items: center;
+    padding: 7px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+    gap: 4px 6px;
+  }
+
+  .pb-track {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    gap: 8px;
+    min-width: 0;
+    height: 46px;
+  }
+
+  .pb-art {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+  }
+
+  .pb-title {
+    font-size: 12.5px;
+  }
+
+  .pb-sub {
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+
+  .pb-center {
+    display: contents;
+  }
+
+  .pb-controls {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    gap: 4px;
+    height: 46px;
+  }
+
+  .pb-controls .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .play-fab {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pb-right {
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+    gap: 4px;
+    height: 46px;
+  }
+
+  .pb-right .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pb-progress-row {
+    grid-column: 1 / 4;
+    grid-row: 2 / 3;
+    max-width: 100%;
+    gap: 6px;
+  }
+
+  .time-mono {
+    font-size: 10px;
+    min-width: 32px;
+  }
+
+  .seek-slider {
+    height: 4px;
+  }
+
+  /* Portrait Stage Container: Maximized Vertical Player Budget (Zero Wasted Top Space!) */
+  .stage-wrap {
+    gap: 4px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .stage-tabs {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .stage-tab {
+    padding: 5px 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-extras {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .finish-picker {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 3px;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .finish-pill {
+    height: 22px;
+    padding: 0 4.5px;
+    font-size: 9px;
+    font-weight: 600;
+    gap: 2.5px;
+    white-space: nowrap;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .finish-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+  }
+
+  .mobile-rotate-pill {
+    height: 26px;
+    padding: 0 6px;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  .stage-zoom-controls {
+    display: inline-flex !important;
+    padding: 2px;
+    gap: 1px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .stage-zoom-controls .zoom-step-btn {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  .stage-zoom-controls .zoom-pct-btn {
+    min-width: 31px;
+    height: 20px;
+    padding: 0 2px;
+    font-size: 9px;
+  }
+
+  .stage-main-grid {
+    grid-template-columns: 1fr !important;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Queue is 1 tap away in the bottom player bar drawer -> frees entire screen for the player! */
+  .stage-queue-panel {
+    display: none !important;
+  }
+
+  .stage-deck-shell {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    padding: 2px 2px 2px;
+    border-radius: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .stage-swipe-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .stage-swipe-pill {
+    padding: 4px 2px;
+    font-size: 10px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-swipe-page.stage-swipe-player.active {
+    overflow: hidden;
+  }
+  .stage-swipe-page.stage-swipe-player.active.is-zoomed-in {
+    overflow: auto;
+    touch-action: pan-x pan-y;
+  }
+
+  .stage-swipe-card {
+    max-width: 100%;
+    border-radius: 11px;
+  }
+
+  .swipe-page-head {
+    padding: 7px 10px;
+  }
+
+  .swipe-page-hint {
+    display: none;
+  }
+
+  .stage-swipe-card .info-scroll-body {
+    padding: 10px 11px;
+  }
+
+  .hw-hero-shell {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  /* Compact Accessory Bar (keep only extra deck chips like Vinyl Disc / Tape Swatches; hide duplicate title & transport!) */
+  .compact-hud-bar {
+    width: 100%;
+    padding: 4px 8px;
+    border-radius: 9px;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .compact-hud-info,
+  .compact-hud-actions .hud-mini-btn {
+    display: none !important;
+  }
+
+  .compact-hud-actions {
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Hide empty compact-hud-bar on AKAI GX-635D where no extra chips exist */
+  .hw-hero-shell:has(.akai-gx635-unit) .compact-hud-bar {
+    display: none;
+  }
+
+  /* Single-Row Ultra-Compact 4-Cell Technical Signal Strip (34px tall) */
+  .signal-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .sig-cell {
+    padding: 4px 5px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .sig-k {
+    font-size: 7.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .sig-v {
+    font-size: 9.5px;
+    margin-top: 1px;
+  }
+
+  /* 1. PORTRAIT MODERN DECK (Expanded vertical presence) */
+  .modern-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    text-align: center;
+  }
+
+  .modern-artwork {
+    width: min(215px, 54vw, 29dvh) !important;
+    height: min(215px, 54vw, 29dvh) !important;
+    border-radius: 14px;
+    margin: 0 auto;
+  }
+
+  .modern-info h2 {
+    font-size: 17px;
+    margin: 5px 0 2px;
+  }
+
+  .modern-info .modern-artist {
+    font-size: 12.5px;
+    margin-bottom: 8px;
+  }
+
+  .spectrum-box {
+    height: clamp(78px, 14dvh, 114px);
+    padding: 6px 8px;
+    margin-bottom: 8px;
+  }
+
+  /* 2. PORTRAIT VINYL SL-1200: Expanded Player Area + Crisp Typography! */
+  .sl1200-gold-plinth {
+    width: min(99%, calc((100dvh - 210px) * 1.275), 520px) !important;
+    max-width: 100% !important;
+    border-width: 1px;
+    border-bottom-width: 4px;
+    border-radius: 7px;
+  }
+  .sl1200-ep-adapter {
+    border-width: 1px;
+  }
+  .sl1200-platter-well {
+    border-width: 1.5px;
+  }
+  .sl1200-power-knob {
+    border-width: 1.2px;
+  }
+  .sl1200-power-knob .power-dot {
+    width: 3.5px;
+    height: 3.5px;
+    margin-bottom: 0.5px;
+  }
+  .sl1200-power-knob .power-lbl {
+    font-size: 3.6px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  .sl1200-strobe-scale {
+    bottom: 13%;
+    left: 9.4%;
+    font-size: 4px;
+    line-height: 1.1;
+  }
+  .sl1200-start-btn {
+    font-size: 4.4px;
+    line-height: 1.05;
+    padding: 0 1px;
+    border-width: 1px;
+    border-radius: 2px;
+    letter-spacing: 0.01em;
+    text-align: center;
+  }
+  .sl1200-speed-row {
+    gap: 2.5px;
+    bottom: 3.4%;
+    left: 13.4%;
+  }
+  .sl1200-speed-btn {
+    height: 11px;
+    padding: 0 3px;
+    gap: 2.5px;
+    font-size: 4.8px;
+    border-width: 1px;
+    border-radius: 2px;
+  }
+  .sl1200-speed-led {
+    width: 4.5px;
+    height: 2px;
+  }
+  .sl1200-target-light {
+    border-width: 1px;
+  }
+  .sl1200-gimbal-well {
+    border-width: 1.2px;
+  }
+  .sl1200-height-ring {
+    border-width: 1px;
+  }
+  .sl1200-antiskate {
+    border-width: 1px;
+  }
+  .sl1200-pitch-x2 {
+    padding: 1px 3.5px;
+    font-size: 4.5px;
+    border-width: 1px;
+  }
+  .sl1200-pitch-reset {
+    gap: 1.5px;
+    bottom: 17.5%;
+    right: 12.6%;
+  }
+  .sl1200-reset-dot {
+    width: 10px;
+    height: 10px;
+    border-width: 1px;
+  }
+  .sl1200-pitch-reset span {
+    font-size: 4.2px;
+  }
+  .sl1200-pitch-well {
+    border-width: 1px;
+  }
+  .sl1200-pitch-well::before {
+    width: 2px;
+  }
+  .sl1200-pitch-led {
+    left: -5px;
+    width: 3.5px;
+    height: 2px;
+  }
+  .sl1200-pitch-cap {
+    border-width: 1px;
+  }
+  .sl1200-pitch-lbl {
+    bottom: 9.8%;
+    right: 4%;
+    font-size: 4.2px;
+  }
+  .sl1200-brand-mark {
+    bottom: 3.1%;
+    right: 17.2%;
+  }
+  .sl1200-brand-mark b {
+    font-size: 7.5px;
+  }
+  .sl1200-brand-mark span {
+    font-size: 3.2px;
+    margin-top: 1px;
+  }
+  .sl1200-gold-plaque {
+    padding: 1.5px 2px;
+    border-width: 1px;
+    border-radius: 2px;
+  }
+  .sl1200-gold-plaque .gp-title {
+    font-size: 4.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sl1200-gold-plaque .gp-sub {
+    font-size: 2.8px;
+    margin-top: 1px;
+    padding: 0.5px 1px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sl1200-cover-fallback b {
+    font-size: 13px;
+  }
+  .sl1200-cover-fallback span {
+    font-size: 5.5px;
+  }
+  .hud-chip {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  /* 3. PORTRAIT REEL-TO-REEL AKAI GX-635D (+10% taller, uniform switches, -15% keys, -10% Champagne VU!) */
+  .akai-gx635-unit {
+    width: min(99%, calc((100dvh - 145px) * 0.94), 490px) !important;
+    max-width: 100% !important;
+    padding-top: 0;
+  }
+  .akai-lower-plate {
+    padding: 10px 9px 11px;
+    gap: 8px;
+    border-bottom-width: 3px;
+  }
+  .akai-mid-strip {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .akai-switch-row {
+    gap: 3px;
+  }
+  .akai-brand-row {
+    justify-content: center;
+    padding-top: 0;
+  }
+  .akai-logo-word {
+    font-size: 11.5px;
+  }
+  .akai-model-spec {
+    font-size: 6.2px;
+  }
+  .akai-silk {
+    font-size: 6px;
+    letter-spacing: 0.01em;
+  }
+  .akai-led-item {
+    font-size: 5.8px;
+  }
+  .akai-chrome-btn,
+  .akai-dial-mini {
+    width: 17px;
+    height: 17px;
+  }
+  .akai-orange-tab {
+    width: 13px;
+    height: 17px;
+  }
+  .akai-transport-matrix {
+    width: 85%;
+    margin: 0 auto;
+    padding: 3px 4px;
+    gap: 2.5px;
+  }
+  .akai-ft-key {
+    height: 22px;
+    font-size: 9px;
+  }
+  .akai-main-bay {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 6px;
+  }
+  .akai-vu-housing {
+    padding: 3px;
+    gap: 3px;
+  }
+  .akai-vu-pane canvas {
+    height: clamp(45px, 6.8dvh, 59px);
+  }
+  .akai-big-knobs {
+    gap: 4px;
+  }
+  .akai-knob-unit .akai-silk {
+    font-size: 6.2px;
+    letter-spacing: 0;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .akai-big-knob-ring {
+    width: 44px;
+    height: 44px;
+  }
+  .akai-big-knob-ptr {
+    height: 8px;
+    transform: translateY(-4.5px);
+  }
+  .akai-mic-jacks,
+  .akai-bottom-strip {
+    display: none;
+  }
+  .akai-rubber-feet span {
+    width: 28px;
+    height: 9px;
+  }
+
+  /* 4. PORTRAIT CASSETTE CT-F1000: Expanded +10% taller Vertical 3-Part Japanese Portable Hi-Fi Deck! */
+  .ctf1000-unit {
+    width: min(99%, calc((100dvh - 185px) * 0.98), 460px) !important;
+    max-width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 11px 10px 10px;
+    border-bottom-width: 4px;
+  }
+
+  /* Put Dual VU Meters cleanly ABOVE the Cassette Bay on vertical phone! */
+  .ctf-right-col {
+    order: 1;
+    gap: 0;
+  }
+
+  .ctf-left-col {
+    order: 2;
+    display: block;
+  }
+
+  .ctf-far-left,
+  .ctf-mid-row,
+  .ctf-bottom-row {
+    display: none !important;
+  }
+
+  .ctf-meters-row {
+    grid-template-columns: 1fr 26px 1fr;
+    gap: 4px;
+  }
+
+  .ctf-vu-bezel {
+    padding: 2.5px;
+  }
+
+  .ctf-vu-bezel canvas {
+    height: clamp(60px, 9.6dvh, 80px);
+  }
+
+  .ctf-led-stack {
+    gap: 1px;
+  }
+
+  .ctf-led-item .ctf-silk {
+    font-size: 6px;
+  }
+
+  .ctf-jewel {
+    width: 6.5px;
+    height: 6.5px;
+  }
+
+  .ctf-brand-footer {
+    margin-top: 4px;
+    padding-top: 3px;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .ctf-brand-pioneer {
+    font-size: 9.5px;
+  }
+
+  .ctf-brand-model {
+    font-size: 11px;
+  }
+
+  .ctf-silk {
+    font-size: 7px;
+  }
+
+  .ctf-cass-canvas-wrap {
+    width: 100%;
+    max-height: 40dvh;
+    margin: 0 auto;
+  }
+
+  .ctf-piano-bank {
+    padding: 5px 5px 6px;
+  }
+
+  .ctf-pkey {
+    height: 38px;
+    font-size: 11.5px;
+  }
+
+  /* Portrait Library, Cards, YouTube & Tables */
+  .panel-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .card-grid,
+  .album-grid,
+  .album-grid-pro,
+  .folder-grid-pro,
+  .gd-folder-grid,
+  .smart-grid,
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .album-card-pro,
+  .folder-card-pro {
+    padding: 9px;
+    border-radius: 13px;
+  }
+  .album-vinyl-disc {
+    display: none;
+  }
+  .album-hover-overlay {
+    opacity: 1;
+    background: linear-gradient(180deg, transparent 58%, rgba(8, 10, 14, 0.65) 100%);
+    padding: 6px;
+  }
+  .album-play-fab {
+    width: 32px;
+    height: 32px;
+    transform: none;
+  }
+  .album-queue-fab {
+    display: none;
+  }
+  .album-card-title {
+    font-size: 12.5px;
+  }
+  .album-card-artist {
+    font-size: 11px;
+  }
+
+  .collection-hero-inner {
+    padding: 14px;
+  }
+  .collection-hero-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .hero-cover-frame {
+    width: 136px;
+    height: 136px;
+  }
+  .hero-vinyl-peek {
+    display: none;
+  }
+  .hero-eyebrow-row,
+  .collection-hero-stats,
+  .collection-hero-actions {
+    justify-content: center;
+  }
+  .collection-hero-title {
+    font-size: 19px;
+  }
+  .lib-mode-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lib-mode-tab {
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+
+  .hero-banner {
+    padding: 14px !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+
+  .track-table th:nth-child(4),
+  .track-table td:nth-child(4),
+  .track-table th:nth-child(5),
+  .track-table td:nth-child(5),
+  .track-table th:nth-child(6),
+  .track-table td:nth-child(6) {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   MODE 2: PHONE LANDSCAPE LAYOUT (Widescreen Tabletop Hi-Fi Stereo Cockpit!)
+   Designed specifically for short widescreen phones (e.g. 800x360 .. 932x430)
+   ========================================================================== */
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --topbar-h: 42px;
+    --playerbar-h: 50px;
+  }
+
+  /* Hide Topbar automatically on Stage view so Tabletop Vintage Decks fill 100% height! */
+  body.view-stage .topbar {
+    display: none !important;
+  }
+
+  body.view-stage .content-area {
+    padding: 4px 10px 4px !important;
+    overflow: hidden;
+  }
+
+  .stage-mobile-menu-btn {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .topbar {
+    height: var(--topbar-h);
+    padding: 0 12px 0 calc(12px + env(safe-area-inset-left, 0px));
+    gap: 10px;
+  }
+
+  .topbar-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .page-title {
+    font-size: 14px;
+  }
+
+  .page-subtitle {
+    display: none;
+  }
+
+  .search-box {
+    width: 180px;
+  }
+
+  .search-box input {
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .topbar-right .btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  .content-area {
+    padding: 8px 14px !important;
+  }
+
+  /* Razor-Slim Single-Row Landscape Player Bar (50px tall!) */
+  .player-bar {
+    grid-column: 1 / 2 !important;
+    grid-template-columns: minmax(145px, 0.85fr) minmax(260px, 1.75fr) auto;
+    grid-template-rows: 1fr;
+    row-gap: 0;
+    padding: 0 12px;
+    gap: 10px;
+    height: var(--playerbar-h);
+  }
+
+  .pb-track {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    height: auto;
+  }
+
+  .pb-art {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+  }
+
+  .pb-title {
+    font-size: 12px;
+  }
+
+  .pb-sub {
+    font-size: 10.5px;
+    margin-top: 0;
+  }
+
+  .pb-center {
+    display: flex !important;
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pb-controls {
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pb-controls .icon-btn,
+  .pb-right .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .play-fab {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pb-progress-row {
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+    flex: 1;
+    max-width: none;
+    gap: 6px;
+  }
+
+  .pb-right {
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+    height: auto;
+  }
+
+  .time-mono {
+    font-size: 10px;
+    min-width: 32px;
+  }
+
+  /* Landscape Stage Toolbar: Single Ultra-Slim 32px Strip */
+  .stage-wrap {
+    gap: 5px;
+    max-width: 100%;
+    height: 100%;
+  }
+
+  .stage-toolbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+    align-items: center;
+    min-height: 30px;
+  }
+
+  .stage-tabs {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .stage-tab {
+    padding: 4px 9px;
+    font-size: 10.5px;
+  }
+
+  .stage-extras {
+    width: auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .finish-picker {
+    padding: 2px 4px;
+    gap: 2px;
+  }
+
+  .finish-pill {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .stage-zoom-controls {
+    display: inline-flex !important;
+    padding: 2px;
+    gap: 1px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .stage-zoom-controls .zoom-step-btn {
+    min-width: 20px;
+    height: 19px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .stage-zoom-controls .zoom-pct-btn {
+    min-width: 34px;
+    height: 19px;
+    padding: 0 3px;
+    font-size: 9.5px;
+  }
+
+  .stage-main-grid {
+    grid-template-columns: 1fr !important;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .stage-queue-panel {
+    display: none !important;
+  }
+
+  .stage-deck-shell {
+    height: calc(100dvh - 94px);
+    min-height: 0;
+    padding: 4px 8px;
+    border-radius: 14px;
+    overflow: hidden;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .stage-swipe-bar {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .stage-swipe-pill {
+    padding: 2px 9px;
+    font-size: 10px;
+  }
+
+  .stage-swipe-page.stage-swipe-player.active {
+    overflow: hidden;
+  }
+  .stage-swipe-page.stage-swipe-player.active.is-zoomed-in {
+    overflow: auto;
+    touch-action: pan-x pan-y;
+  }
+
+  .stage-swipe-card {
+    max-width: 100%;
+    border-radius: 10px;
+  }
+
+  .swipe-page-head {
+    padding: 5px 10px;
+  }
+
+  .stage-swipe-card .info-scroll-body {
+    padding: 8px 12px;
+  }
+
+  /* Landscape Side-by-Side Tabletop Studio Shell (Deck Left + Specs/Controls Right for Vinyl & Reel!) */
+  .hw-hero-shell {
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .hw-3d-stage {
+    width: auto;
+    height: 100%;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Hide verbose signal strip on ultra-short landscape; keep sleek side HUD for Vinyl/Reel */
+  .signal-strip {
+    display: none !important;
+  }
+
+  .compact-hud-bar {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: clamp(165px, 24vw, 235px);
+    max-width: 240px;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .compact-hud-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .compact-hud-title {
+    max-width: 100%;
+    font-size: 12.5px;
+  }
+
+  .compact-hud-artist {
+    max-width: 100%;
+    font-size: 11px;
+  }
+
+  .compact-hud-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+
+  /* 1. LANDSCAPE MODERN DECK: Crisp Side-by-Side Studio View */
+  .modern-layout {
+    grid-template-columns: minmax(140px, 210px) 1fr !important;
+    gap: 18px !important;
+    max-width: 780px;
+    align-items: center;
+  }
+
+  .modern-artwork {
+    width: min(200px, calc(100dvh - 125px)) !important;
+    height: min(200px, calc(100dvh - 125px)) !important;
+    border-radius: 14px;
+  }
+
+  .modern-info h2 {
+    font-size: 18px;
+    margin: 4px 0 2px;
+  }
+
+  .modern-info .modern-artist {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .spectrum-box {
+    height: min(105px, calc(100dvh - 200px));
+    padding: 6px 8px;
+    margin-bottom: 0;
+  }
+
+  /* 2. LANDSCAPE VINYL SL-1200: Full-Height Turntable Left + Side HUD Right (Proportional Controls!) */
+  .sl1200-gold-plinth {
+    width: min(58vw, calc((100dvh - 108px) * 1.275)) !important;
+    border-width: 1px;
+    border-bottom-width: 4px;
+    border-radius: 7px;
+  }
+  .sl1200-power-knob { border-width: 1.2px; }
+  .sl1200-power-knob .power-dot { width: 3.5px; height: 3.5px; margin-bottom: 0.5px; }
+  .sl1200-power-knob .power-lbl { font-size: 3.5px; line-height: 1; }
+  .sl1200-strobe-scale { font-size: 3.8px; left: 9.4%; bottom: 13%; }
+  .sl1200-start-btn { font-size: 4.2px; padding: 0 1px; border-width: 1px; border-radius: 2px; }
+  .sl1200-speed-row { gap: 2px; }
+  .sl1200-speed-btn { height: 10px; padding: 0 3px; gap: 2px; font-size: 4.6px; border-width: 1px; }
+  .sl1200-speed-led { width: 4px; height: 2px; }
+  .sl1200-pitch-x2 { padding: 1px 3px; font-size: 4.2px; border-width: 1px; }
+  .sl1200-reset-dot { width: 9px; height: 9px; border-width: 1px; }
+  .sl1200-pitch-reset span, .sl1200-pitch-lbl { font-size: 4px; }
+  .sl1200-pitch-well::before { width: 2px; }
+  .sl1200-pitch-led { left: -5px; width: 3px; height: 2px; }
+  .sl1200-brand-mark b { font-size: 7px; }
+  .sl1200-brand-mark span { font-size: 3px; }
+  .sl1200-gold-plaque { padding: 1px 2px; border-width: 1px; }
+  .sl1200-gold-plaque .gp-title { font-size: 4.4px; white-space: nowrap; overflow: hidden; }
+  .sl1200-gold-plaque .gp-sub { font-size: 2.6px; white-space: nowrap; overflow: hidden; }
+
+  /* 3. LANDSCAPE REEL-TO-REEL AKAI GX-635D: Full-Height Tabletop Studio Machine Left + Side HUD Right */
+  .akai-gx635-unit {
+    width: min(46vw, calc((100dvh - 106px) * 0.95)) !important;
+    padding-top: 0;
+  }
+  .akai-lower-plate {
+    padding: 5px 8px 6px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .akai-mid-strip {
+    gap: 6px;
+  }
+  .akai-switch-row {
+    gap: 2px;
+  }
+  .akai-chrome-btn,
+  .akai-dial-mini {
+    width: 14px;
+    height: 14px;
+  }
+  .akai-orange-tab {
+    width: 10px;
+    height: 14px;
+  }
+  .akai-logo-word {
+    font-size: 10px;
+  }
+  .akai-model-spec {
+    font-size: 5.5px;
+  }
+  .akai-silk {
+    font-size: 5.2px;
+    letter-spacing: 0;
+  }
+  .akai-knob-unit .akai-silk {
+    font-size: 5px;
+    letter-spacing: 0;
+  }
+  .akai-transport-matrix {
+    padding: 3px 4px;
+    gap: 2px;
+  }
+  .akai-led-bar {
+    display: none;
+  }
+  .akai-ft-key {
+    height: 15px;
+    font-size: 7.5px;
+  }
+  .akai-vu-housing {
+    padding: 3px;
+    gap: 3px;
+  }
+  .akai-vu-pane canvas {
+    height: 32px;
+  }
+  .akai-big-knob-ring {
+    width: 38px;
+    height: 38px;
+  }
+  .akai-big-knob-ptr {
+    height: 6px;
+    transform: translateY(-4px);
+  }
+  .akai-mic-jacks,
+  .akai-bottom-strip {
+    display: none;
+  }
+  .akai-rubber-feet span {
+    width: 22px;
+    height: 7px;
+  }
+
+  /* 4. LANDSCAPE CASSETTE CT-F1000: FULL WIDESCREEN AUTHENTIC 2-COLUMN PIONEER DECK! */
+  .hw-hero-shell:has(.ctf1000-unit) .compact-hud-bar {
+    display: none;
+  }
+
+  .ctf1000-unit {
+    width: min(98vw, calc((100dvh - 94px) * 2.30)) !important;
+    max-height: calc(100dvh - 90px);
+    padding: 9px 12px 8px;
+    grid-template-columns: 44.5% 53.5%;
+    gap: 2%;
+    border-bottom-width: 4px;
+  }
+
+  .ctf-left-col {
+    grid-template-columns: 36px 1fr;
+    gap: 6px;
+  }
+
+  .ctf-far-left {
+    gap: 10px;
+    padding-bottom: 2px;
+  }
+
+  .ctf-mini-knob {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ctf-lever-slot {
+    width: 12px;
+    height: 22px;
+  }
+
+  .ctf-lever-labels {
+    height: 20px;
+    font-size: 6px;
+  }
+
+  .ctf-piano-bank {
+    padding: 3px 4px 4px;
+  }
+
+  .ctf-pkey {
+    height: 26px;
+    font-size: 10px;
+  }
+
+  .ctf-right-col {
+    gap: 4px;
+  }
+
+  .ctf-meters-row {
+    grid-template-columns: 1fr 28px 1fr;
+    gap: 5px;
+  }
+
+  .ctf-vu-bezel {
+    padding: 2.5px;
+  }
+
+  .ctf-vu-bezel canvas {
+    height: clamp(50px, 16dvh, 72px);
+  }
+
+  .ctf-led-stack {
+    gap: 1px;
+  }
+
+  .ctf-jewel {
+    width: 7px;
+    height: 7px;
+  }
+
+  .ctf-mid-row {
+    grid-template-columns: 80px 1fr 20px;
+    gap: 6px;
+  }
+
+  .ctf-drum-3 {
+    font-size: 9.5px;
+    padding: 2px 3px;
+  }
+
+  .ctf-big-knob-ring {
+    width: 50px;
+    height: 50px;
+  }
+
+  .ctf-big-knob {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ctf-big-knob-ptr {
+    height: 9px;
+    transform: translateY(-7px);
+  }
+
+  .ctf-jack-chrome {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ctf-silk {
+    font-size: 6.5px;
+  }
+
+  .ctf-brand-footer {
+    margin-top: 2px;
+    padding-top: 2px;
+  }
+
+  .ctf-brand-pioneer {
+    font-size: 9.5px;
+  }
+
+  .ctf-brand-model {
+    font-size: 11px;
+  }
+
+  /* Landscape Library & Cards */
+  .card-grid,
+  .album-grid,
+  .album-grid-pro,
+  .folder-grid-pro,
+  .gd-folder-grid,
+  .smart-grid,
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .album-vinyl-disc,
+  .hero-vinyl-peek {
+    display: none;
+  }
+  .hero-cover-frame {
+    width: 120px;
+    height: 120px;
+  }
+  .collection-hero-title {
+    font-size: 20px;
+  }
+}
+
+/* Android TV D-pad remote focus highlight (visible on TV remote & keyboard navigation) */
+.tv-focus,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+.nav-item:focus-visible,
+.track-row:focus-visible,
+.album-card:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #f0c975 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(240, 201, 117, 0.34), 0 4px 18px rgba(0, 0, 0, 0.55) !important;
+  position: relative;
+  z-index: 6;
+}
+
+body.tv-mode .mobile-menu-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .ram-preload-row {
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .ram-preload-row > div:first-child {
+    flex: 1 1 100% !important;
+  }
+  .ram-preload-row > div:last-child {
+    width: 100% !important;
+    justify-content: flex-end !important;
+    margin-left: 0 !important;
+  }
+}

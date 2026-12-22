@@ -1,0 +1,38 @@
+[package]
+name = "aurelia-rust"
+version = "3.4.7"
+edition = "2021"
+description = "HotPlayer — Hi-Fi Music & Media Center (Native Rust Edition)"
+
+[[bin]]
+name = "aurelia-rust"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+http-body = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "time", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+walkdir = "2"
+lofty = "0.21"
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json"] }
+libloading = "0.8"
+rust-embed = "8"
+mime_guess = "2"
+urlencoding = "2"
+md5 = "0.7"
+regex = "1"
+winreg = "0.52"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_Media_Audio",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
